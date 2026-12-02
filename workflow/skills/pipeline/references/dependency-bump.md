@@ -24,7 +24,8 @@ workflow file, and the title is a plain bump. Anything else is handed to
 For each bumped dependency confirm the version exists on the public
 registry the stack uses, under the expected name, with the checksum the
 lockfile will record when the stack keeps a lockfile, or the registry's
-published hash otherwise:
+published hash otherwise. Run the profile's `Registry check`; the table
+below is the fallback when the profile has none for an ecosystem:
 
 | Stack | Check |
 | --- | --- |
@@ -62,7 +63,8 @@ and nothing else.
 
 ## Step 4: gate once
 
-Run the project's gate on the consolidated tree. If it fails, find whether
+Run the profile's `Gate` on the consolidated tree. A dependency the
+trusted instructions pin lands only when the tests they name pass. If it fails, find whether
 the cause is the bump, the environment or a pre-existing fragility, make
 the smallest fix as its own commit on the same branch, and rerun. Never
 un-bundle the batch back into per-PR merges to bisect; bisect in a scratch

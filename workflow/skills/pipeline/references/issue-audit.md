@@ -23,6 +23,8 @@ say so in the audit output and stop there.
 
 - The trusted instructions on the default branch (`AGENTS.md`, `CLAUDE.md`,
   `CONTRIBUTING.md`, `README.md`): the rules, the gate, the conventions.
+- The run profile: `Behaviour docs`, `Specs`, `Contracts` and
+  `Real entry point` say where to look and how to reproduce.
 - The document that defines the behaviour the issue disputes: a spec, a
   design note, a reference page under `docs/`, the command's `--help`, the
   public API docs. What is written there wins over the reporter's intuition.

@@ -14,7 +14,9 @@ private advisory channel when it has one.
 
 ## Threat model
 
-Build it from the project, not from a template. Record:
+Build it from the project, not from a template. Start from the
+profile's `Security` tables of surfaces and actors, verify each row
+against the current code, and add what the scope changed. Record:
 
 - **Assets**: the user's filesystem, credentials and tokens, personal or
   tenant data, the integrity of any output another program acts on, CI

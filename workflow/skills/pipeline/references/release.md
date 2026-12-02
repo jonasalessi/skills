@@ -11,7 +11,7 @@ deliberately leaves out.
    project's release tool publishes on every push to the default branch,
    the releases already happened at each merge; this mode then verifies
    them (Phase 6) and reports, and cuts nothing.
-2. The project profile (pipeline Step 0): gate, hosted CI, changelog,
+2. The run profile, `$RUN_DIR/profile.md` from pipeline Step 0: gate, hosted CI, changelog,
    version files, release mechanism, tag format (`v1.2.3` or `1.2.3`, from
    existing tags; with none, the format the release mechanism or version
    manifest expects, else `v1.2.3`, stated in the report), and whether the
@@ -22,8 +22,8 @@ deliberately leaves out.
    decides.
 3. On the default branch, current and clean:
    `git switch <default> && git pull --ff-only && git status --short --branch`.
-   Use the `START_SHA` that pipeline Step 0 recorded; the post-audit needs
-   it when the project has no tag.
+   The `Run` section of the run profile holds `START_SHA`; the post-audit
+   needs it when the project has no tag.
 4. Every ticket meant for this release is merged and closed.
 
 ## Trust boundary
@@ -70,8 +70,9 @@ the last tag, tagged there, and the branch goes dormant.
 ## Phase 3: gates
 
 1. `post-audit` over `<last tag>..<default>` (or from the run's start
-   SHA when there is no tag) is clean, run in this conversation or
-   recorded on the exact SHA. Skip it only when at most two
+   SHA when there is no tag) is clean, run in this conversation or stored
+   as `post-audit-<short SHA>.md` under `<git common dir>/pipeline/` with
+   readiness `ready` and a `HEAD_SHA` equal to the release SHA. Skip it only when at most two
    commits landed since the last tag and each carries its own audit.
 2. When the project has hosted CI, it is green on that SHA, including the
    full matrix the project runs for a release candidate:

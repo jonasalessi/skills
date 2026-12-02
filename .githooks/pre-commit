@@ -1,36 +1,60 @@
 #!/usr/bin/env bash
 # Stamps metadata.version of a workflow SKILL.md with the commit the change is
-# built on (HEAD) whenever any file of that skill directory is staged, so a
-# change to pipeline/references/*.md versions the pipeline skill. The commit
-# that carries the content is the first one after that hash touching the
-# skill directory; workflow/update.md relies on it.
+# built on whenever any file of that skill directory is staged, deletions
+# included, so a change to pipeline/references/*.md versions the pipeline
+# skill. The commit that carries the content is the first one after that hash
+# touching the skill directory; workflow/update.md relies on it.
+#
+# The stamp is written into the staged blob, so hunks the user did not stage
+# stay out of the commit. On --amend the base is HEAD^, because HEAD is the
+# commit being replaced.
 set -euo pipefail
 
+STAMP='if (/^  version: \S+/m) { s/^  version: \S+/  version: $ENV{VERSION}/m }
+       else { s/^metadata:\n/metadata:\n  version: $ENV{VERSION}\n/m }'
+
 staged_skill_dirs() {
-  git diff --cached --name-only --diff-filter=ACMR -- 'workflow/skills/*' |
+  git diff --cached --name-only --diff-filter=ACDMR -- 'workflow/skills/*' |
     cut -d/ -f1-3 | sort -u
 }
 
-has_version_line() {
-  grep -q '^  version: ' "$1"
+is_amend() {
+  ps -o args= -p "$PPID" 2>/dev/null | grep -qE -- '(^|[[:space:]])--amend([[:space:]]|$)'
 }
 
-stamp_version() {
-  local file="$1" version="$2"
-  if has_version_line "$file"; then
-    perl -pi -e "s/^  version: \S+/  version: $version/" "$file"
+base_commit() {
+  if is_amend; then
+    git rev-parse --short HEAD^ 2>/dev/null
   else
-    perl -pi -e "s/^metadata:\n/metadata:\n  version: $version\n/" "$file"
+    git rev-parse --short HEAD 2>/dev/null
   fi
-  git add "$file"
+}
+
+is_in_index() {
+  git cat-file -e ":$1" 2>/dev/null
+}
+
+stamp_index() {
+  local file="$1" mode blob
+  mode=$(git ls-files -s -- "$file" | awk '{print $1}')
+  blob=$(git show ":$file" | perl -0pe "$STAMP" | git hash-object -w --stdin)
+  git update-index --cacheinfo "$mode,$blob,$file"
+}
+
+stamp_worktree() {
+  [ -f "$1" ] && perl -0pi -e "$STAMP" "$1"
+  return 0
 }
 
 main() {
-  local base skill_file
-  base=$(git rev-parse --short HEAD 2>/dev/null) || return 0
+  local skill_file
+  VERSION=$(base_commit) || return 0
+  export VERSION
   for dir in $(staged_skill_dirs); do
     skill_file="$dir/SKILL.md"
-    [ -f "$skill_file" ] && stamp_version "$skill_file" "$base"
+    is_in_index "$skill_file" || continue
+    stamp_index "$skill_file"
+    stamp_worktree "$skill_file"
   done
   return 0
 }

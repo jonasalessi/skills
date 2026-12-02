@@ -71,11 +71,15 @@ Open your agent in the target repository and point it at `setup.md`:
 Follow /path/to/workflow/setup.md
 ```
 
-It asks where the skills go, profiles the project, copies the skills and
-rewrites every spot marked with an `ADAPT` comment for that project: the
+It asks where the skills go, copies the skills unchanged, and fills in
+one file, `pipeline/references/profile.md`, with this project's facts: the
 gate, the default branch, the merge strategy, the labels, the changelog,
-the release mechanism, the rules and contracts. The comments are removed
-from the installed copies.
+the release mechanism, the registry and advisory commands, the contracts
+and the security surfaces. Rules the project already states in its
+trusted instructions stay there and are not copied. Every run loads that file first, checks
+the facts that can change without a commit (default branch, branch
+protection, labels) and reports any drift. A run stops while any value
+is still `TODO`.
 
 To update an installed set later:
 
@@ -84,12 +88,15 @@ Follow /path/to/workflow/update.md
 ```
 
 Each `SKILL.md` records in `metadata.version` the source revision its skill
-directory came from; for `pipeline` this covers the reference files. The update diffs that revision against the current one and merges
-only the change, so the adaptations made at setup time stay.
+directory came from; for `pipeline` this covers the reference files. The
+procedures are copies, so the update replaces them, keeps every profile
+value and skill description, and fills in only the profile rows that are
+new. It also migrates an older install, whose facts were written into each
+skill, by moving those facts into the profile.
 
 Manual fallback: copy `skills/*` into `.agents/skills/` or `.claude/skills/`,
-then work through every `<!-- ADAPT ... -->` comment by hand, in the
-`SKILL.md` files and in `pipeline/references/`. Copy
+then replace every `TODO` value in `pipeline/references/profile.md` and
+the three `# ADAPT description:` comments by hand. Copy
 `scripts/pipeline.sh` somewhere on your project for headless runs.
 
 ## Layout
@@ -97,7 +104,7 @@ then work through every `<!-- ADAPT ... -->` comment by hand, in the
 ```
 workflow/
 ├── README.md
-├── setup.md                prompt that installs and adapts the skills
+├── setup.md                prompt that installs the skills and fills in the profile
 ├── update.md               prompt that brings installed skills to the current version
 ├── assets/workflow.svg     the diagram above
 ├── agents/pipeline-reader.md  read-only Claude Code subagent for the audits
@@ -106,7 +113,8 @@ workflow/
 └── skills/
     ├── pipeline/
     │   ├── SKILL.md            router: arguments, profile, policy, report
-    │   ├── references/<mode>.md  one procedure per mode
+    │   ├── references/profile.md  the project's facts, the only file setup fills in
+    │   ├── references/<mode>.md  one procedure per mode, copied unchanged
     │   └── agents/openai.yaml  Codex display name and default prompt
     ├── pr-audit/               entry point: starts /pipeline pr-audit
     └── security-audit/         entry point: starts /pipeline security-audit

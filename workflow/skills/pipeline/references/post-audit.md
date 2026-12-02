@@ -5,6 +5,9 @@ last gate before a release. It does not release.
 
 ## Phase 0: freeze the range
 
+Read `START_SHA` and `LAST_CLEAN_AUDIT_SHA` from the `Run` section of the
+run profile; a value `none` is unset.
+
 ```sh
 git switch <default> && git pull --ff-only
 git status --short --branch
@@ -13,16 +16,15 @@ HEAD_SHA=$(git rev-parse HEAD)
 RANGE="$BASE_SHA..$HEAD_SHA"
 ```
 
-`LAST_CLEAN_AUDIT_SHA` is the SHA a clean post-audit recorded earlier in
-the conversation, when there is one; then the last tag; then the SHA the
-pipeline recorded at the start of the run when the project has no tag
-yet. The root commit is the last resort, and the report then says the
+`LAST_CLEAN_AUDIT_SHA` is the `HEAD_SHA` of the newest clean post-audit
+report, when there is one; then the last tag; then `START_SHA` when the
+project has no tag yet. The root commit is the last resort, and the report then says the
 range is unbounded. If `HEAD` moves during the audit, inspect the new
 commits and rerun the affected phases.
 
 **Pre-merge mode**, for a project whose release mechanism publishes on
 every push to the default branch: run this phase inside the scratch
-worktree the pipeline built, with that branch's head as `HEAD_SHA` and the
+worktree whose path the pipeline gave you as the scope, with that branch's head as `HEAD_SHA` and the
 default branch as `BASE_SHA`; in Phase 1 read "issue closed" as "PR open
 and linked to the issue"; in Phase 5 the hosted checks on each PR head
 plus the local gate on the scratch tree stand in for checks on `HEAD_SHA`,
@@ -68,8 +70,8 @@ Read the merged code around the hunks, not the hunks alone:
 
 Inspect the range for executable bits, symlinks, binaries, encoded blobs,
 new dependencies, dependencies from git or path sources, workflow permission
-changes and process execution in new places. Run the advisory tool of the
-stack (`govulncheck`, `npm audit`, `cargo audit`, `pip-audit`,
+changes and process execution in new places. Run the profile's
+`Advisory tool`; when it is `none` or unset, use the stack's (`govulncheck`, `npm audit`, `cargo audit`, `pip-audit`,
 `bundler-audit`, OWASP dependency-check for Gradle and Maven, or the
 stack's equivalent); when none exists, the report says so.
 
@@ -142,5 +144,6 @@ Gates: <gate> <result>; hosted checks <conclusion> <url>
 Release readiness: ready | blocked by <findings or the pending security audit>
 ```
 
-When readiness is `ready`, record `LAST_CLEAN_AUDIT_SHA=<HEAD_SHA>` for
-later audits in the same conversation and for the release.
+Return the block. The pipeline stores it as
+`post-audit-<short HEAD_SHA>.md` in the run directory; a later audit and
+the release find the last clean one there.

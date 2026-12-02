@@ -33,6 +33,11 @@ allowed "gh api graphql -f query='{ repository(owner:\"o\", name:\"r\") { id } }
 allowed 'git log --oneline -50'
 allowed 'git worktree add /tmp/wt/pr-42 abc123'
 allowed 'echo "push the button"'
+allowed 'grep -rn "git push" .github/workflows'
+allowed 'git log --oneline | grep push'
+allowed 'gh pr list --search "merge"'
+allowed 'gh pr view 42 --json title | grep close'
+allowed 'gh api -X GET search/issues -f q=repo:o/r'
 
 blocked 'gh pr merge 42 --squash'
 blocked 'gh -R o/r pr comment 42 --body hi'
@@ -48,6 +53,16 @@ blocked "gh api graphql -f query='mutation { addComment(input:{}) { clientMutati
 blocked 'git push origin main'
 blocked 'git -C /repo push --force'
 blocked 'cd /tmp && gh pr review 42 --approve'
+blocked 'gh pr -R o/r merge 42'
+blocked 'gh pr update-branch 42'
+blocked $'gh pr \\\nmerge 42'
+blocked 'echo ok; git push origin main'
+blocked 'x=$(gh issue comment 12 --body hi)'
+
+if [ "$(echo 'not json' | bash "$guard" 2>/dev/null; echo $?)" != 2 ]; then
+  echo "FAIL: input that is not JSON was not blocked"
+  failures=$((failures + 1))
+fi
 
 if [ "$failures" -ne 0 ]; then
   echo "$failures failure(s)"

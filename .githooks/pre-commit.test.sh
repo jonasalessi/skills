@@ -52,6 +52,35 @@ test_stamps_on_reference_change() {
   git -C "$repo" diff --quiet HEAD || fail "stamp left the tree dirty"
 }
 
+test_stamps_on_reference_deletion() {
+  local base; base=$(git -C "$repo" rev-parse --short HEAD)
+  git -C "$repo" rm -q "workflow/skills/one/references/mode.md"
+  git -C "$repo" commit -qm delete
+  [ "$(version_of one)" = "$base" ] || fail "one not stamped on reference deletion"
+}
+
+test_keeps_unstaged_hunks_out() {
+  local base skill="workflow/skills/one/SKILL.md"
+  base=$(git -C "$repo" rev-parse --short HEAD)
+  echo unstaged >> "$repo/$skill"
+  echo step > "$repo/workflow/skills/one/notes.md"
+  git -C "$repo" add "workflow/skills/one/notes.md"
+  git -C "$repo" commit -qm partial
+  git -C "$repo" show "HEAD:$skill" | grep -q unstaged && fail "unstaged hunk was committed"
+  git -C "$repo" show "HEAD:$skill" | grep -q "version: $base" || fail "staged blob not stamped"
+  grep -q unstaged "$repo/$skill" || fail "unstaged hunk lost from the tree"
+  git -C "$repo" checkout -q -- "$skill"
+}
+
+test_amend_uses_parent() {
+  echo first >> "$repo/workflow/skills/one/notes.md"
+  git -C "$repo" add -A && git -C "$repo" commit -qm first
+  echo second >> "$repo/workflow/skills/one/notes.md"
+  git -C "$repo" add -A && git -C "$repo" commit -q --amend -m amended
+  local parent; parent=$(git -C "$repo" rev-parse --short HEAD^)
+  [ "$(version_of one)" = "$parent" ] || fail "amend not stamped with the parent $parent"
+}
+
 test_ignores_removed_skill() {
   git -C "$repo" rm -rq "workflow/skills/two"
   git -C "$repo" commit -qm remove || fail "commit refused after removing a skill"
@@ -61,5 +90,8 @@ setup_repo
 test_stamps_staged_only
 test_adds_missing_line
 test_stamps_on_reference_change
+test_stamps_on_reference_deletion
+test_keeps_unstaged_hunks_out
+test_amend_uses_parent
 test_ignores_removed_skill
 echo "ok"
