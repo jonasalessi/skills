@@ -1,7 +1,7 @@
 # workflow
 
-Eight skills that take a GitHub issue to a merged change and a published
-release, with fixed gates deciding what lands and a maintainer deciding what
+One pipeline skill, with seven modes, that takes a GitHub issue to a merged
+change and a published release, with fixed gates deciding what lands and a maintainer deciding what
 gets built. They read the repository they run in: its trusted instructions,
 its gate, its commit convention, its merge strategy, its changelog and its
 release mechanism. Nothing in them names a particular project or stack.
@@ -45,9 +45,16 @@ the skill that made the call rather than the output. And keep the trusted
 instructions current: the profile reads them first, so a rule written there
 is a rule every run follows.
 
-| Skill | What it produces |
+`pipeline` is the only skill that holds a procedure. Each step is a mode,
+written in `skills/pipeline/references/<mode>.md` and read only when it
+runs. Two modes also exist as small entry-point skills, `pr-audit` and
+`security-audit`, because people ask for them on their own ("review PR
+42"). An entry point only starts the pipeline in its mode, so every run
+builds the project profile first.
+
+| Mode | What it produces |
 | --- | --- |
-| `pipeline` | the steps below in order, the project profile they share, and the approval policy that stands in for a maintainer |
+| `pipeline` (no mode) | the modes below in order, the project profile they share, and the approval policy that stands in for a maintainer |
 | `pr-audit` | a verdict per open pull request, from evidence in the diff and the project's gate in an isolated worktree |
 | `dependency-bump` | one consolidated PR that closes every bot dependency PR |
 | `issue-audit` | a verdict per issue: reproduced or not, root cause, fix plan, and for a feature the proposal the maintainer approves |
@@ -76,12 +83,13 @@ To update an installed set later:
 Follow /path/to/workflow/update.md
 ```
 
-Each `SKILL.md` records in `metadata.version` the source revision it came
-from. The update diffs that revision against the current one and merges
+Each `SKILL.md` records in `metadata.version` the source revision its skill
+directory came from; for `pipeline` this covers the reference files. The update diffs that revision against the current one and merges
 only the change, so the adaptations made at setup time stay.
 
 Manual fallback: copy `skills/*` into `.agents/skills/` or `.claude/skills/`,
-then work through every `<!-- ADAPT ... -->` comment by hand. Copy
+then work through every `<!-- ADAPT ... -->` comment by hand, in the
+`SKILL.md` files and in `pipeline/references/`. Copy
 `scripts/pipeline.sh` somewhere on your project for headless runs.
 
 ## Layout
@@ -92,23 +100,31 @@ workflow/
 ├── setup.md                prompt that installs and adapts the skills
 ├── update.md               prompt that brings installed skills to the current version
 ├── assets/workflow.svg     the diagram above
+├── agents/pipeline-reader.md  read-only Claude Code subagent for the audits
 ├── scripts/pipeline.sh     headless runner
-└── skills/<name>/
-    ├── SKILL.md            the skill
-    └── agents/openai.yaml  Codex display name and default prompt
+├── scripts/pipeline-reader-guard.sh  hook that blocks GitHub writes for that subagent
+└── skills/
+    ├── pipeline/
+    │   ├── SKILL.md            router: arguments, profile, policy, report
+    │   ├── references/<mode>.md  one procedure per mode
+    │   └── agents/openai.yaml  Codex display name and default prompt
+    ├── pr-audit/               entry point: starts /pipeline pr-audit
+    └── security-audit/         entry point: starts /pipeline security-audit
 ```
 
 ## Maintaining this set
 
 `metadata.version` is stamped by `.githooks/pre-commit` at the repository
-root: every staged `SKILL.md` gets the short hash of the commit the change
-is built on. Enable the hook once after cloning:
+root: when any file of a skill directory is staged, its `SKILL.md` gets the
+short hash of the commit the change is built on. Enable the hook once after cloning:
 
 ```
 git config core.hooksPath .githooks
 ```
 
 `.githooks/pre-commit.test.sh` checks the hook in a throwaway repository.
+`scripts/pipeline-reader-guard.test.sh` checks what the reader guard
+allows and blocks.
 
 ## What a project needs
 
@@ -135,7 +151,26 @@ the most out of them with:
 /pipeline 12               only issue 12
 /pipeline 12 release       issue 12, then cut a release
 pipeline.sh 12 release     the same, without a terminal session
+
+/pipeline pr-audit 42      only audit PR 42; same as /pr-audit 42
+/pipeline dependency-bump  only land the bot dependency PRs
+/pipeline issue-audit 12   only audit issue 12, post nothing
+/pipeline post-audit       only audit the default branch since the last tag
+/pipeline security-audit   only the security review; same as /security-audit
+/pipeline only release     only cut a release
 ```
+
+Audits run as subagents, in parallel, and return a fixed report. With
+Claude Code, `setup.md` can install `agents/pipeline-reader.md`, so those
+subagents cannot edit files, start subagents, write to GitHub or push. The
+pipeline keeps each checked report in the git directory and gives
+`resolve` the file, so the fix follows the audit's plan. Only the main
+run starts subagents, including a `security-audit` that an audit asks
+for.
+
+A single mode builds the profile, runs that mode, and reports. An audit
+mode posts, labels and merges nothing on its own. `resolve` needs an audit
+in the same conversation, so use `/pipeline 12` to fix an issue.
 
 The skills speak to GitHub through `gh`: issues, pull requests, labels,
 checks and releases. Another forge needs its own port.

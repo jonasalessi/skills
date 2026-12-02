@@ -1,18 +1,3 @@
----
-name: release
-# ADAPT description: name the project, the changelog file, the default branch
-# and the release mechanism. Example: "Cut and publish a <project> release.
-# Derives the next version from the Unreleased section of CHANGELOG.md,
-# requires a clean post-audit and green CI on the exact main SHA, finalises
-# the changelog, tags main, lets the release workflow build the archives and
-# create the GitHub release, and verifies the result."
-description: Cut and publish a release the way the repository at hand releases. Derives the next version from the changelog's Unreleased section or from the commit convention, requires a clean post-audit and green CI on the exact default-branch SHA, finalises the changelog and any version manifest, tags, lets the project's release mechanism publish, and verifies the result. Use when the user or the pipeline asks to release, ship, tag or publish a version.
-metadata:
-  author: Jonas Alessi
-  reference: Skills post-audit and pipeline from the same set
-  version: 0de65c2
----
-
 # Release
 
 Turn what accumulated on the default branch into a tagged, published
@@ -24,21 +9,21 @@ deliberately leaves out.
 1. An explicit ask to release, from the user or from the pipeline's
    `release` argument. Never cut a release nobody asked for. When the
    project's release tool publishes on every push to the default branch,
-   the releases already happened at each merge; this skill then verifies
+   the releases already happened at each merge; this mode then verifies
    them (Phase 6) and reports, and cuts nothing.
-2. The project profile (see `pipeline`): gate, hosted CI, changelog,
+2. The project profile (pipeline Step 0): gate, hosted CI, changelog,
    version files, release mechanism, tag format (`v1.2.3` or `1.2.3`, from
    existing tags; with none, the format the release mechanism or version
    manifest expects, else `v1.2.3`, stated in the report), and whether the
    default branch accepts a direct push.
    A release tool that computes the version, writes the changelog, bumps
    the manifest and tags on its own (`semantic-release`, `release-please`)
-   changes Phases 1, 4 and 5 as noted there: this skill predicts, the tool
+   changes Phases 1, 4 and 5 as noted there: this mode predicts, the tool
    decides.
 3. On the default branch, current and clean:
    `git switch <default> && git pull --ff-only && git status --short --branch`.
-   Run outside the pipeline, record `START_SHA=$(git rev-parse HEAD)`; the
-   post-audit needs it when the project has no tag.
+   Use the `START_SHA` that pipeline Step 0 recorded; the post-audit needs
+   it when the project has no tag.
 4. Every ticket meant for this release is merged and closed.
 
 ## Trust boundary

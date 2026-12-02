@@ -43,7 +43,23 @@ test_adds_missing_line() {
   git -C "$repo" diff --quiet HEAD || fail "stamp left the tree dirty"
 }
 
+test_stamps_on_reference_change() {
+  local base; base=$(git -C "$repo" rev-parse --short HEAD)
+  mkdir -p "$repo/workflow/skills/one/references"
+  echo step > "$repo/workflow/skills/one/references/mode.md"
+  git -C "$repo" add -A && git -C "$repo" commit -qm reference
+  [ "$(version_of one)" = "$base" ] || fail "one not stamped on reference change"
+  git -C "$repo" diff --quiet HEAD || fail "stamp left the tree dirty"
+}
+
+test_ignores_removed_skill() {
+  git -C "$repo" rm -rq "workflow/skills/two"
+  git -C "$repo" commit -qm remove || fail "commit refused after removing a skill"
+}
+
 setup_repo
 test_stamps_staged_only
 test_adds_missing_line
+test_stamps_on_reference_change
+test_ignores_removed_skill
 echo "ok"

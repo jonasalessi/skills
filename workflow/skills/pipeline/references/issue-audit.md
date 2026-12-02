@@ -1,12 +1,3 @@
----
-name: issue-audit
-description: Audit GitHub issues before any code is written. Verifies every claim against the current code and docs of the repository at hand, reproduces bugs in a disposable directory with synthetic inputs, and decides per issue whether to fix it now, fix it behind a spec, fix the docs, ask the reporter, mark a duplicate or decline. Use when asked to triage, audit, validate or prioritise issues, or as a step of the pipeline.
-metadata:
-  author: Jonas Alessi
-  reference: Skills pipeline and resolve from the same set
-  version: 0de65c2
----
-
 # Issue audit
 
 Decide what is true before deciding what to build. The reporter's pain can be
@@ -191,4 +182,4 @@ blocking evidence or action the issue.
 Several issues: a table first, one section per issue that needs action or a
 judgement call. A set-aside row names its blocking evidence in one phrase;
 "backlog" or "needs info" alone is not a verdict. Post nothing on GitHub from
-this skill; the pipeline decides what is commented, labelled or closed.
+this mode; the pipeline decides what is commented, labelled or closed.

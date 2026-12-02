@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Feeds hook JSON to pipeline-reader-guard.sh and checks what it allows and blocks.
+set -euo pipefail
+
+guard="$(cd "$(dirname "$0")" && pwd)/pipeline-reader-guard.sh"
+failures=0
+
+exit_code_for() {
+  jq -n --arg cmd "$1" '{tool_input: {command: $cmd}}' |
+    bash "$guard" 2>/dev/null && echo 0 || echo $?
+}
+
+expect() {
+  local wanted="$1" command="$2" actual
+  actual=$(exit_code_for "$command")
+  if [ "$actual" != "$wanted" ]; then
+    echo "FAIL: expected $wanted, got $actual: $command"
+    failures=$((failures + 1))
+  fi
+}
+
+allowed() { expect 0 "$1"; }
+blocked() { expect 2 "$1"; }
+
+allowed 'gh pr view 42 --json title,body'
+allowed 'gh pr diff 42'
+allowed 'gh pr checks 42 --watch'
+allowed 'gh issue view 12 --comments'
+allowed 'gh repo view --json defaultBranchRef'
+allowed 'gh label list'
+allowed 'gh api repos/o/r/commits/abc/check-runs'
+allowed "gh api graphql -f query='{ repository(owner:\"o\", name:\"r\") { id } }'"
+allowed 'git log --oneline -50'
+allowed 'git worktree add /tmp/wt/pr-42 abc123'
+allowed 'echo "push the button"'
+
+blocked 'gh pr merge 42 --squash'
+blocked 'gh -R o/r pr comment 42 --body hi'
+blocked 'gh issue edit 12 --add-label approved'
+blocked 'gh issue close 12'
+blocked 'gh label create approved'
+blocked 'gh release create v1.0.0'
+blocked 'gh workflow run release.yml'
+blocked 'gh api -X POST repos/o/r/issues/12/comments'
+blocked 'gh api --method=delete repos/o/r/labels/x'
+blocked 'gh api repos/o/r/issues/12/comments -f body=hi'
+blocked "gh api graphql -f query='mutation { addComment(input:{}) { clientMutationId } }'"
+blocked 'git push origin main'
+blocked 'git -C /repo push --force'
+blocked 'cd /tmp && gh pr review 42 --approve'
+
+if [ "$failures" -ne 0 ]; then
+  echo "$failures failure(s)"
+  exit 1
+fi
+echo "ok"

@@ -1,16 +1,3 @@
----
-name: post-audit
-# ADAPT description: name the default branch, the project, the changelog file
-# and the gate. Example: "Audit the combined state of main after a batch of
-# merges and before a release of <project>. ... the docs and CHANGELOG ledger,
-# ..., and that make check and hosted CI are green ...".
-description: Audit the combined state of the default branch after a batch of merges and before a release. Checks provenance of every commit in the range, cross-change interactions, the docs and changelog ledger, dependency advisories, and that the project's gate and hosted CI are green on the exact SHA. Use after resolving more than three tickets, or as the gate before release.
-metadata:
-  author: Jonas Alessi
-  reference: Skills release, security-audit and pipeline from the same set
-  version: 0de65c2
----
-
 # Post-audit
 
 Audit the final tree, not the sum of optimistic PR summaries. This is the
@@ -86,10 +73,12 @@ stack (`govulncheck`, `npm audit`, `cargo audit`, `pip-audit`,
 `bundler-audit`, OWASP dependency-check for Gradle and Maven, or the
 stack's equivalent); when none exists, the report says so.
 
-Run `security-audit` over the range when it touched authentication,
+The range needs `security-audit` when it touched authentication,
 authorization, file or path handling, subprocesses, parsers of untrusted
-input, hooks, or a workflow. Any credible malicious behaviour blocks the
-release.
+input, hooks, or a workflow. Do not start it from here: fill
+`Security audit needed` in the output with the range and the reason. The
+pipeline runs it, and readiness stays `blocked` until it is clean. Any
+credible malicious behaviour blocks the release.
 
 ## Phase 4: docs and release ledger
 
@@ -144,12 +133,13 @@ Gates: <gate> <result>; hosted checks <conclusion> <url>
 
 ### Security
 - <sweep result, advisory tool result>
+- Security audit needed: none | <range and reason>
 
 ### Docs and changelog ledger
 - <complete | stale: file and surface>
 - Version recommendation: patch | minor | major, forced by <entry> | maintainer names the version
 
-Release readiness: ready | blocked by <findings>
+Release readiness: ready | blocked by <findings or the pending security audit>
 ```
 
 When readiness is `ready`, record `LAST_CLEAN_AUDIT_SHA=<HEAD_SHA>` for

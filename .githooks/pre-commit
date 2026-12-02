@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Stamps metadata.version of every staged workflow SKILL.md with the commit
-# the change is built on (HEAD). The commit that carries the content is the
-# first one after that hash touching the file; workflow/update.md relies on it.
+# Stamps metadata.version of a workflow SKILL.md with the commit the change is
+# built on (HEAD) whenever any file of that skill directory is staged, so a
+# change to pipeline/references/*.md versions the pipeline skill. The commit
+# that carries the content is the first one after that hash touching the
+# skill directory; workflow/update.md relies on it.
 set -euo pipefail
 
-staged_skills() {
-  git diff --cached --name-only --diff-filter=AM -- 'workflow/skills/*/SKILL.md'
+staged_skill_dirs() {
+  git diff --cached --name-only --diff-filter=ACMR -- 'workflow/skills/*' |
+    cut -d/ -f1-3 | sort -u
 }
 
 has_version_line() {
@@ -23,11 +26,13 @@ stamp_version() {
 }
 
 main() {
-  local base
+  local base skill_file
   base=$(git rev-parse --short HEAD 2>/dev/null) || return 0
-  for file in $(staged_skills); do
-    stamp_version "$file" "$base"
+  for dir in $(staged_skill_dirs); do
+    skill_file="$dir/SKILL.md"
+    [ -f "$skill_file" ] && stamp_version "$skill_file" "$base"
   done
+  return 0
 }
 
 main

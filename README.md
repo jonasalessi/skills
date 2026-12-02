@@ -34,4 +34,4 @@ Audits and rewrites project skills, `AGENTS.md`, and `CLAUDE.md` for frontier mo
 
 ## Workflow
 
-Eight skills that take a GitHub issue to a merged change and a published release. Adapt them to your project before use. See [workflow/README.md](workflow/README.md).
+A pipeline skill with seven modes, plus two entry-point skills, that takes a GitHub issue to a merged change and a published release. Adapt them to your project before use. See [workflow/README.md](workflow/README.md).

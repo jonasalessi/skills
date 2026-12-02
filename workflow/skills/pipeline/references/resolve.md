@@ -1,16 +1,3 @@
----
-name: resolve
-# ADAPT description: name the project, the default branch, the changelog file
-# and the gate. Example: "... for <project>, one ticket at a time. Branches
-# from main, ..., adds the CHANGELOG line, runs make check, ... and merges
-# it."
-description: Implement the approved outcome of an issue-audit or pr-audit, one ticket at a time. Branches from the default branch, writes the regression test first, keeps the change small and clean, adds the changelog line, runs the project's gate, opens a PR that closes the issue, waits for green CI and merges it the way the project merges. Use after an audit when the user or the pipeline says to proceed, fix, implement or resolve.
-metadata:
-  author: Jonas Alessi
-  reference: Skills issue-audit, pr-audit, post-audit, release and pipeline from the same set
-  version: 0de65c2
----
-
 # Resolve
 
 Turn an audit verdict into a merged, tested change. The audit is the spec;
@@ -18,19 +5,21 @@ do not re-litigate it here and do not act on a ticket it did not approve.
 
 ## Preconditions
 
-1. An `issue-audit` or `pr-audit` report in this conversation with an
+1. An `issue-audit` or `pr-audit` report, either in this conversation or
+   as a report file whose path the pipeline gave you. Read the file
+   before anything else; it is the spec. The report has an
    explicit decision for each ticket: `Fix now`, `Fix with spec`,
    `Documentation only`, or an approved PR adjustment. A `Fix with spec`
    ticket also carries the project's approval label; its proposal comment
    and every maintainer reply after it are the spec, and a reply wins over
    the comment where they differ.
 2. Approval to execute, from the user or from the pipeline's policy.
-3. The project profile (see `pipeline`): gate, commit convention, merge
+3. The project profile (pipeline Step 0): gate, commit convention, merge
    strategy, changelog, where specs live.
 4. `git status --short --branch` is clean on the default branch, and the
-   branch is current: `git switch <default> && git pull --ff-only`. Run
-   outside the pipeline, record `START_SHA=$(git rev-parse HEAD)` here;
-   the batch post-audit needs it when the project has no tag.
+   branch is current: `git switch <default> && git pull --ff-only`. Use the
+   `START_SHA` that pipeline Step 0 recorded; the batch post-audit needs it
+   when the project has no tag.
 5. The project's one-time setup has run (hooks installed, dependencies
    fetched), as its instructions describe. Hooks are part of the gate; do
    not bypass them.
@@ -145,7 +134,7 @@ stops here: the PR is reported as ready and awaiting review.
 ## Release sequencing
 
 Landing a change and shipping it are separate decisions. Resolving tickets
-never bumps a version or tags; the `release` skill does that when asked.
+never bumps a version or tags; the `release` mode does that when asked.
 
 ## Output
 

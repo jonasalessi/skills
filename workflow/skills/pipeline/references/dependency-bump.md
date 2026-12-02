@@ -1,18 +1,3 @@
----
-name: dependency-bump
-# ADAPT description: name the bot, the project, the registry, the package
-# manager commands, the gate and the manifest files. Example: "Land Dependabot
-# pull requests for <project> as one consolidated update. Verifies each bump
-# comes from the public module proxy, updates the modules together with go get
-# and go mod tidy, runs make check once, ... Use only for bot-authored PRs
-# that touch go.mod, go.sum or workflow action pins".
-description: Land bot-authored dependency pull requests (Dependabot, Renovate) as one consolidated update. Verifies each bump comes from the public registry, updates the dependencies together with the project's package manager, runs the project's gate once, and opens one PR that closes every bot PR. Use only for bot PRs that touch manifests, lockfiles or workflow action pins; anything else goes to pr-audit.
-metadata:
-  author: Jonas Alessi
-  reference: Skills pr-audit and pipeline from the same set
-  version: 0de65c2
----
-
 # Dependency bump
 
 Several bot PRs are one unit of work. Consolidate them, verify the whole set
