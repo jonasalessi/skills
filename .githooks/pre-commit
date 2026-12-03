@@ -3,11 +3,12 @@
 # built on whenever any file of that skill directory is staged, deletions
 # included, so a change to pipeline/references/*.md versions the pipeline
 # skill. The commit that carries the content is the first one after that hash
-# touching the skill directory; workflow/update.md relies on it.
+# touching the skill directory. The stamp is a hint: workflow/update.md finds
+# the base by content and uses the stamp only when no content matches, so an
+# amended or rebased commit does not break an update.
 #
 # The stamp is written into the staged blob, so hunks the user did not stage
-# stay out of the commit. On --amend the base is HEAD^, because HEAD is the
-# commit being replaced.
+# stay out of the commit. post-commit syncs the index after `git commit <path>`.
 set -euo pipefail
 
 STAMP='if (/^  version: \S+/m) { s/^  version: \S+/  version: $ENV{VERSION}/m }
@@ -16,18 +17,6 @@ STAMP='if (/^  version: \S+/m) { s/^  version: \S+/  version: $ENV{VERSION}/m }
 staged_skill_dirs() {
   git diff --cached --name-only --diff-filter=ACDMR -- 'workflow/skills/*' |
     cut -d/ -f1-3 | sort -u
-}
-
-is_amend() {
-  ps -o args= -p "$PPID" 2>/dev/null | grep -qE -- '(^|[[:space:]])--amend([[:space:]]|$)'
-}
-
-base_commit() {
-  if is_amend; then
-    git rev-parse --short HEAD^ 2>/dev/null
-  else
-    git rev-parse --short HEAD 2>/dev/null
-  fi
 }
 
 is_in_index() {
@@ -48,7 +37,7 @@ stamp_worktree() {
 
 main() {
   local skill_file
-  VERSION=$(base_commit) || return 0
+  VERSION=$(git rev-parse --short HEAD 2>/dev/null) || return 0
   export VERSION
   for dir in $(staged_skill_dirs); do
     skill_file="$dir/SKILL.md"

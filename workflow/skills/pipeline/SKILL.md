@@ -6,7 +6,7 @@ description: Run a repository's delivery pipeline in one go, from open issues an
 metadata:
   author: Jonas Alessi
   reference: Procedures under references/ and the entry-point skills pr-audit and security-audit from the same set
-  version: f65772c
+  version: 575d788
 ---
 
 # Pipeline
@@ -104,7 +104,10 @@ facts live in [references/profile.md](references/profile.md), which
    `$RUN_DIR/profile.md`, with a last section `Run` that holds
    `START_SHA`, `RUN_DIR`, and the `HEAD_SHA` of the newest clean
    post-audit report under `<git common dir>/pipeline/` as
-   `LAST_CLEAN_AUDIT_SHA` (`none` when there is no such report). Every mode
+   `LAST_CLEAN_AUDIT_SHA` (`none` when there is no such report). Take
+   only a report whose `HEAD_SHA` is on the default branch,
+   `git merge-base --is-ancestor <HEAD_SHA> <default>`: a pre-merge
+   report names the head of a scratch branch. Every mode
    and every subagent reads that file, never the installed
    `references/profile.md` directly. In every
    reference, "the project's <fact>" and a placeholder that names a fact,
@@ -126,11 +129,11 @@ them to every delegated step.
 
 | Step | Subagent | Runs | Returns |
 | --- | --- | --- | --- |
-| Step 1 | one per PR, `pr-audit` Phases 0 to 5 | in parallel, read-only | the `PR #N audit` block |
+| Step 1 | one per PR, `pr-audit` Phases 0 to 5; on a restart after rule 6, with the path of its security report | in parallel, read-only | the `PR #N audit` block |
 | Step 2 | one per issue, `issue-audit` | in parallel, read-only | the `Issue #N` block |
 | Step 4 | one per approved ticket, `resolve`, with the path of its report file | one at a time | the ticket's `Resolution batch` line |
 | Step 4, Step 5 | `post-audit` | one at a time, read-only | the mode's output block |
-| when a report asks for it | `security-audit` over the scope the report names | one at a time, read-only | the `Security audit` block |
+| when a report asks for it | `security-audit` over the scope the report names, and for a PR its pinned `Head audited` SHA | one at a time, read-only | the `Security audit` block |
 | any gate or CI wait | run the gate or `gh pr checks --watch` | where the step runs | `green`, or `red` and the failing names |
 
 Step 0, Step 3, the merge order, the stop rules, `release` and the report
@@ -187,8 +190,8 @@ policy has been applied to the returned verdict.
    - for a `pr-audit` report: when the security audit has no `[CRITICAL]`
      or `[HIGH]` finding, start `pr-audit` again for that PR from Phase 0
      with the security report path. Phase 0 pins the head again, and
-     Phase 2 passes the security check only when that head is the one the
-     security report names. Otherwise stop that PR and report it;
+     Phase 2 passes the security check only when that head equals the
+     report's `Head audited`. Otherwise stop that PR and report it;
    - for a `post-audit` report: readiness stays `blocked` until the
      security audit has no `[CRITICAL]` or `[HIGH]` finding.
 

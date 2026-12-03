@@ -110,7 +110,8 @@ as they are.
 ## 5. Check
 
 - `grep -n "TODO" <destination>/pipeline/references/profile.md` and
-  `grep -n "ADAPT" <destination>/*/SKILL.md` print nothing. Do not grep
+  `grep -n "ADAPT" <destination>/{pipeline,pr-audit,security-audit}/SKILL.md`
+  print nothing. Do not grep
   the procedures: they use the word `TODO` in their own rules.
 - Every `SKILL.md` starts with valid frontmatter whose `name:` equals its
   directory.

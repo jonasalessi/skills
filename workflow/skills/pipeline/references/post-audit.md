@@ -17,7 +17,7 @@ RANGE="$BASE_SHA..$HEAD_SHA"
 ```
 
 `LAST_CLEAN_AUDIT_SHA` is the `HEAD_SHA` of the newest clean post-audit
-report, when there is one; then the last tag; then `START_SHA` when the
+report that is on the default branch, when there is one; then the last tag; then `START_SHA` when the
 project has no tag yet. The root commit is the last resort, and the report then says the
 range is unbounded. If `HEAD` moves during the audit, inspect the new
 commits and rerun the affected phases.

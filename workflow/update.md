@@ -14,7 +14,8 @@ stamped by the source repository's pre-commit hook. The version of
 `pipeline/references/`. The commit that carries the content is the first
 one after that hash that touched the skill directory. `setup.md` copies the
 `metadata:` block verbatim, so an installed skill still says which source
-revision it came from.
+revision it came from. The stamp is a hint; section 2 finds the base by
+content first.
 
 Only two kinds of text in the destination belong to this project: the
 values in `pipeline/references/profile.md` and the `description` of each
@@ -44,15 +45,30 @@ For each of `pipeline`, `pr-audit` and `security-audit`, read
 `metadata.version` from the installed copy (**installed**) and from the
 source copy (**current**). Then run
 `git -C <source> cat-file -e <installed>` to confirm the source repository
-has that commit; when it does not, `git fetch` once, and stop for that
-skill if it is still missing.
+has that commit; when it does not, `git fetch` once. A missing commit is
+not a stop by itself: the content match below can still find the base.
 
 Find the **base** of each skill, the source commit the installed copy came
-from. With `<dir>` being `<show-prefix>skills/<name>/`:
+from. With `<dir>` being `<show-prefix>skills/<name>/`, find it by content
+first:
 
-```
-base=$(git -C <source> log --reverse --format=%h <installed>..HEAD -- <dir> | head -1)
-```
+1. The compared files are every file of the installed skill directory
+   except `SKILL.md` and `references/profile.md`, plus the body of
+   `SKILL.md` after its frontmatter.
+2. Walk the commits that touched the directory, newest first:
+   `git -C <source> log --first-parent --format=%H -- <dir>`. For each
+   commit, compare every compared file with
+   `git -C <source> show <commit>:<dir><file>`, byte for byte. The first
+   commit where all of them are equal is the base.
+3. When no commit matches (an older install with facts in its text, or a
+   local edit), fall back to the stamp:
+   `git -C <source> log --first-parent --reverse --format=%h <installed>..HEAD -- <dir> | head -1`.
+   When `<installed>` is not in the source repository, the skill is
+   **unknown**.
+
+The content match stays correct after the source history was amended or
+rebased, and `--first-parent` keeps a commit of a merged side branch from
+being taken as the base.
 
 Write the result down as a table before touching anything:
 
@@ -137,6 +153,9 @@ Read the old files before anything overwrites them.
 
 1. For each moved skill, `pipeline` included, find its base the same way
    as in section 2 and diff the base `SKILL.md` against the installed one.
+   For `pipeline`, also diff every installed `references/*.md` against
+   the base copy: an install made before `profile.md` existed has facts
+   such as the gate and the default branch written into the references.
    Each changed spot is either a project fact or a local edit. Write both
    lists to a temporary file outside the destination, with the skill and
    the section each one came from. Keep the old `description` of
@@ -173,7 +192,8 @@ showing the diff) or a local edit (show the diff and ask).
 ## 6. Check
 
 - `grep -n "TODO" <destination>/pipeline/references/profile.md` and
-  `grep -n "ADAPT" <destination>/*/SKILL.md` print nothing. Do not grep
+  `grep -n "ADAPT" <destination>/{pipeline,pr-audit,security-audit}/SKILL.md`
+  print nothing. Do not grep
   the procedures: they use the word `TODO` in their own rules.
 - `grep -rn "^<<<<<<<\|^=======\|^>>>>>>>" <destination>` prints nothing.
 - Every `SKILL.md` starts with valid frontmatter whose `name:` equals its

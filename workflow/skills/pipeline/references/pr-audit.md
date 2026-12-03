@@ -58,8 +58,8 @@ access, telemetry or a bypass is `[CRITICAL]`: stop and report with the
 file and line. Do not execute the code to see what it does. A hunk that
 touches authentication, path handling, subprocesses, a parser of untrusted
 input, hooks or a workflow needs `security-audit` before Phase 3. When
-the prompt gave you a security report whose scope names this `HEAD_SHA`
-and that has no `[CRITICAL]` or `[HIGH]` finding, this check passes; go on
+the prompt gave you a security report whose `Head audited` equals this
+`HEAD_SHA` and that has no `[CRITICAL]` or `[HIGH]` finding, this check passes; go on
 to Phase 3. Otherwise do not start it from here: stop after this phase,
 fill `Security audit needed` in the Phase 5 report, set
 `Recommended action: pending security audit`, and return.

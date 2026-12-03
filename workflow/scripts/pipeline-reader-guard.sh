@@ -2,21 +2,25 @@
 # PreToolUse hook of the pipeline-reader subagent. Blocks Bash commands that
 # write to GitHub or push. It matches patterns, so it stops mistakes and plain
 # injected commands; it is not a sandbox. Input it cannot read is blocked.
+#
+# A command word matches anywhere in a segment, after a prefix such as sudo,
+# env, VAR=value, a path or a quote, so a quoted mention also blocks.
 set -euo pipefail
 
-COMMAND_START='(^|[;&|(]|&&|\|\||\$\()[[:space:]]*'
+WORD_START='(^|[^[:alnum:]_.-])([^[:space:]]*/)?'
 ARGS='([[:space:]]+[^[:space:]|;&]+)*[[:space:]]+'
-VERB_END='([[:space:]]|$)'
+VERB_END='([^[:alnum:]_-]|$)'
+GH="${WORD_START}gh${ARGS}"
+GIT="${WORD_START}git${ARGS}"
 
 WRITE_PATTERNS=(
-  "${COMMAND_START}gh${ARGS}(pr|issue)${ARGS}(merge|comment|review|edit|close|reopen|create|ready|lock|unlock|delete|transfer|pin|unpin|develop|update-branch)${VERB_END}"
-  "${COMMAND_START}gh${ARGS}label${ARGS}(create|edit|delete|clone)${VERB_END}"
-  "${COMMAND_START}gh${ARGS}release${ARGS}(create|edit|delete|upload|delete-asset)${VERB_END}"
-  "${COMMAND_START}gh${ARGS}workflow${ARGS}(run|enable|disable)${VERB_END}"
-  "${COMMAND_START}gh${ARGS}run${ARGS}(cancel|rerun|delete)${VERB_END}"
-  "${COMMAND_START}gh${ARGS}repo${ARGS}(create|edit|delete|archive|rename|fork|sync|set-default)${VERB_END}"
-  "${COMMAND_START}gh${ARGS}(secret|variable)${ARGS}(set|delete)${VERB_END}"
-  "${COMMAND_START}git${ARGS}push${VERB_END}"
+  "${GH}(pr|issue)${ARGS}(merge|comment|review|edit|close|reopen|create|ready|lock|unlock|delete|transfer|pin|unpin|develop|update-branch)${VERB_END}"
+  "${GH}label${ARGS}(create|edit|delete|clone)${VERB_END}"
+  "${GH}release${ARGS}(create|edit|delete|upload|delete-asset)${VERB_END}"
+  "${GH}workflow${ARGS}(run|enable|disable)${VERB_END}"
+  "${GH}run${ARGS}(cancel|rerun|delete)${VERB_END}"
+  "${GH}repo${ARGS}(create|edit|delete|archive|rename|fork|sync|set-default)${VERB_END}"
+  "${GH}(secret|variable)${ARGS}(set|delete)${VERB_END}"
 )
 
 block() {
@@ -28,6 +32,10 @@ read_command() {
   jq -er '.tool_input.command // ""' | perl -0pe 's/\\\n//g'
 }
 
+split_segments() {
+  perl -pe 's/\|\||&&|[;|&]/\n/g' <<<"$1"
+}
+
 matches_write_pattern() {
   local pattern
   for pattern in "${WRITE_PATTERNS[@]}"; do
@@ -36,29 +44,34 @@ matches_write_pattern() {
   return 1
 }
 
-is_api_call() {
-  grep -qE "${COMMAND_START}gh${ARGS}api${VERB_END}" <<<"$1"
+is_git_push() {
+  grep -qE "${GIT}push${VERB_END}" <<<"$1" &&
+    ! grep -qE "${GIT}stash${ARGS}push${VERB_END}" <<<"$1"
 }
 
 is_api_write() {
-  local command="$1"
-  is_api_call "$command" || return 1
-  grep -qiE '(-X|--method)[[:space:]=]*GET([[:space:]]|$)' <<<"$command" && return 1
-  grep -qiE '(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)' <<<"$command" && return 0
-  if grep -qE '[[:space:]]graphql([[:space:]]|$)' <<<"$command"; then
-    grep -qi 'mutation' <<<"$command"
+  local segment="$1"
+  grep -qE "${GH}api${VERB_END}" <<<"$segment" || return 1
+  grep -qiE '(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE)' <<<"$segment" && return 0
+  grep -qE '[[:space:]]graphql([^[:alnum:]_-]|$)' <<<"$segment" && {
+    grep -qi 'mutation' <<<"$segment"
     return
-  fi
-  grep -qE '[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|$)' <<<"$command"
+  }
+  grep -qiE '(-X|--method)[[:space:]=]*GET([^[:alnum:]]|$)' <<<"$segment" && return 1
+  grep -qE '[[:space:]](-f|-F|--field|--raw-field|--input)([[:space:]=]|$)' <<<"$segment"
+}
+
+is_write() {
+  matches_write_pattern "$1" || is_git_push "$1" || is_api_write "$1"
 }
 
 main() {
   command -v jq >/dev/null || block "jq is required by the pipeline-reader guard"
-  local command
+  local command segment
   command=$(read_command) || block "the hook input is not readable JSON"
-  if matches_write_pattern "$command" || is_api_write "$command"; then
-    block "pipeline-reader is read-only: report the action instead of running it"
-  fi
+  while IFS= read -r segment; do
+    is_write "$segment" && block "pipeline-reader is read-only: report the action instead of running it"
+  done < <(split_segments "$command")
   exit 0
 }
 

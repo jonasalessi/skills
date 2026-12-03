@@ -124,7 +124,10 @@ workflow/
 
 `metadata.version` is stamped by `.githooks/pre-commit` at the repository
 root: when any file of a skill directory is staged, its `SKILL.md` gets the
-short hash of the commit the change is built on. Enable the hook once after cloning:
+short hash of the commit the change is built on. `.githooks/post-commit`
+keeps the index in step after `git commit <path>`. The stamp is a hint:
+`update.md` finds the installed base by content first. Enable the hooks
+once after cloning:
 
 ```
 git config core.hooksPath .githooks

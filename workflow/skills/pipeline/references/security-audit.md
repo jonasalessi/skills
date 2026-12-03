@@ -85,6 +85,8 @@ production system.
 ```markdown
 ## Security audit: <scope, SHA or range>
 
+Head audited: <full SHA of the PR head, or the range's HEAD_SHA>
+
 ### Threat model
 | Actor | Reaches the project through |
 

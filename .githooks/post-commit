@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# After `git commit <path>`, git commits a temporary index, so the stamp that
+# pre-commit wrote is missing from the real index. Reset a SKILL.md entry to
+# HEAD when the working tree already equals HEAD, so status stays clean.
+set -euo pipefail
+
+committed_skill_files() {
+  git diff-tree --no-commit-id --name-only -r HEAD -- 'workflow/skills/*/SKILL.md'
+}
+
+tree_equals_head() {
+  [ -f "$1" ] && [ "$(git hash-object -- "$1")" = "$(git rev-parse "HEAD:$1")" ]
+}
+
+for file in $(committed_skill_files); do
+  tree_equals_head "$file" && git reset -q -- "$file"
+done
+exit 0
