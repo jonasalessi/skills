@@ -2,11 +2,11 @@
 name: pipeline
 # ADAPT description: name the project in the first sentence ("Run the whole
 # <project> delivery pipeline in one go") and keep the rest as is.
-description: Run a repository's delivery pipeline in one go, from open issues and pull requests to merged code and, when asked, a published release. Chains pr-audit and dependency-bump over open PRs, issue-audit over open issues, resolve for everything approved, post-audit when the batch is large, and release when the arguments say so. Each step also runs alone as a mode. Use when asked to "run the pipeline", to work through the open issues, to take an issue all the way to a release, to land bot dependency PRs, to triage issues, to audit the default branch before a release, or to cut a release. Arguments: an optional mode, an optional issue number or list, and the word release.
+description: 'Run a repository''s delivery pipeline in one go, from open issues and pull requests to merged code and, when asked, a published release. Chains pr-audit and dependency-bump over open PRs, issue-audit over open issues, resolve for everything approved, post-audit when the batch is large, and release when the arguments say so. Each step also runs alone as a mode. Use when asked to "run the pipeline", to work through the open issues, to take an issue all the way to a release, to land bot dependency PRs, to triage issues, to audit the default branch before a release, or to cut a release. Arguments: an optional mode, an optional issue number or list, and the word release.'
 metadata:
   author: Jonas Alessi
   reference: Procedures under references/ and the entry-point skills pr-audit and security-audit from the same set
-  version: 575d788
+  version: b3deb9e
 ---
 
 # Pipeline
