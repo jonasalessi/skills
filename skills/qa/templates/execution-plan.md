@@ -1,0 +1,29 @@
+# Execution Plan: <change>
+
+<!-- Detailed tier only. Reference test cases instead of copying their steps. -->
+
+## Readiness
+
+- Target: <branch @ commit, build, environment and access>
+- Tools and suites: <existing suites, verified commands, automation gaps>
+- Data: <isolated fixtures, mocks, seeded accounts; how they are reset>
+- Entry checks and known blockers: <...>
+
+## Sequence
+
+| Order | Cases | Mode | Setup / depends on | Verified command or procedure | Evidence |
+|---|---|---|---|---|---|
+| 1 | <smoke / fast checks> | <automated / manual> | <prerequisites> | <command, or how to confirm it> | <artifact> |
+
+- Parallel groups: <independent cases or suites that share no fixtures>
+- Sequential or exclusive: <cases needing shared state or exclusive resources>
+- Executor: <agent, CI, user; only when agreed>
+
+## Control flow
+
+- Blocking: <failures that stop later phases>
+- Failures: confirm the failure reproduces, record a defect, stop dependent cases, notify the user. Do not retry until it passes.
+- Retest: the failed case plus every scenario the fix's diff can affect, with the reason recorded.
+- Cleanup and restoration: <...>
+- Evidence: `evidence/`, small text files committed with the folder, each starting with `$ ` and the exact re-runnable command; one-off scripts in `checks/`; large artifacts linked; no secrets or personal data.
+- Exit criteria: see [QA-PLAN.md](QA-PLAN.md#entry-and-exit-criteria).
