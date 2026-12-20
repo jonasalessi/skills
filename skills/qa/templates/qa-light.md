@@ -4,7 +4,7 @@
 - Mode: <from-spec | verify> · Source: <spec, issue or PR> · Basis: <branch @ commit>
 - Risks: <R-1 High/Med/Low: failure mode → impact; one line each>
 
-<!-- Design columns (ID to Evidence) are filled when planning. When executing, fill Result and add the evidence file link to the Evidence cell, keeping its approved text. A retest adds a new row (e.g. C-1 attempt 2); never overwrite a result. Each evidence file starts with `$ ` and the exact, re-runnable command. -->
+<!-- Design columns (ID to Evidence) are filled when planning. When executing, fill Result and add the evidence file link to the Evidence cell, keeping its approved text. A retest adds a new row (e.g. C-1 attempt 2); never overwrite a result. Each evidence file holds one command, on its first line after `$ `, exactly as run. -->
 
 | ID | Check | Source | Expected | Evidence | Result |
 |---|---|---|---|---|---|
