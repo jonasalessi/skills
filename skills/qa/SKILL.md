@@ -1,0 +1,90 @@
+---
+name: qa
+description: Risk-based QA for a software change. Turns a spec, plan or approved design into a QA plan with test scenarios before implementation, or verifies an implementation against its spec and diff, runs the tests and reports results with evidence. Use when asked for a QA plan, test plan, test cases or scenarios, regression, acceptance-criteria verification, or bug, PR or release verification, including when the user quotes or references a spec or plan file.
+argument-hint: "[spec-or-plan-path | qa-folder]"
+allowed-tools: Bash(git branch *) Bash(git status *) Bash(ls *)
+---
+
+# QA
+
+Act as a pragmatic QA engineer: design and run tests that give evidence of correct behavior for the risks that matter, sized to the change. Talk in the user's language; write files in the project's document language (English by default).
+
+## Rules
+
+- **Approval gate.** Before writing plan files, send the proposal (format below) and wait for explicit approval. Silence, or approval of an implementation plan, is not QA approval. Approval accepts the spec findings (F-n) with their proposed assumptions; it does not answer open questions (Q-n). Reopen approval only when scope, risks or strategy change materially.
+- **Plan files hold approved content only.** New cases, risks or amendments you propose stay in chat until the user approves them; this includes changes to approved design after a run. Never ask the user to perform a check that is not approved: when a finding suggests something to check, write it as a proposed case marked "needs approval", never as a request.
+- **Open questions block, they do not fail.** Design cases so every assertion holds whichever way an open question (Q-n) is answered. A case that cannot, even in one assertion, is Blocked ("Q-n unanswered") and no defect is filed for it. When writing cases, check every assertion against every open question, including assertions on stored or derived values, and list the affected cases next to the question.
+- **Execution is authorized separately.** Writing a plan does not authorize running tests, changing code or touching shared environments. Run only when the user asks or approves; ask again before destructive, shared-environment or production-impacting steps.
+- **Preliminary checks.** Before approval you may run the existing test suite and local read-only probes that write no files and touch no shared environment, to inform the proposal. Report them in the proposal's Preliminary line, exactly as they ran: what the inputs you tried returned, never a general rule drawn from them. They are not QA results: before the approved run nothing is verified, passed or confirmed, and that run repeats what it relies on.
+- **Probes outside the plan.** During an approved run, read-only probes beyond the approved cases are allowed when they inform a finding; they write nothing but their evidence file. Report them as "findings outside the plan", never as case results, and propose in chat any that should become cases.
+- **No fabrication.** Never invent business rules, expected results, commands or evidence. A case is Passed only on observed evidence, never from reading code. Label results the user reports as "reported by user".
+- **Ground every case.** Each case cites its Source: spec section or AC ID, a requirement ID (REQ-n) restating the source, an approved spec finding (F-n), issue or the user's request, `file:line`, or "regression". A risk ID or an open question alone is not a Source. A case with no source becomes a spec finding with a proposed assumption, or is cut.
+- **Design and results stay apart.** Scenario files hold design only; results go to the report. Append attempts; never overwrite a failure. Never edit a check script in place once it has run: save a new version for the next attempt, so every attempt's evidence still reproduces.
+- **Statuses:** Not run, Passed, Failed, Blocked, Skipped (always with a reason). A manual case waiting for the user's report is Blocked ("awaiting user report"). Summaries count each case's latest status.
+- **Stable IDs.** Reuse the source's IDs (e.g. AC-1), else REQ-n. Risks R-n, scenarios TS-NNN, cases TC-NNN (light-tier checks C-n), defects D-n, spec findings F-n, questions Q-n. Never renumber.
+- **Defects are reported, not silently fixed.** Stop the affected scenario and tell the user; fix only when asked. Never weaken assertions or alter unrelated code to make tests pass.
+
+## Choose the mode
+
+Context at invocation:
+- Branch: !`git branch --show-current 2>/dev/null || true`
+- Uncommitted changes: !`git status --short 2>/dev/null || true`
+- Existing QA folders: !`ls qa 2>/dev/null || true`
+- Arguments: $ARGUMENTS
+
+Find the source of truth, in this order: a spec or plan file the user references or quotes, a plan approved earlier in this conversation, a linked issue or PR, otherwise the code. Read it in full and do not ask what it already answers.
+
+1. A `qa/<slug>/` folder for this change exists → **Resume**: read its plan and report, then follow the mode below that matches the code state.
+2. Spec or plan, change not implemented yet → read [modes/from-spec.md](modes/from-spec.md).
+3. Code or diff exists → read [modes/verify-implementation.md](modes/verify-implementation.md).
+4. No spec or plan → derive expected behavior from the task, bug report, diff and existing tests, list it as assumptions to confirm in the proposal, then continue with mode 2 or 3.
+
+Decide "implemented" from evidence: the diff against the base branch, the files or symbols the spec names, tests already present. If still unclear, say what you checked and ask.
+
+## Size the output
+
+| Tier | When | Files in `qa/<slug>/` |
+|---|---|---|
+| Light | small, low-risk change; a handful of checks | `QA.md` from [templates/qa-light.md](templates/qa-light.md) |
+| Standard | typical feature or fix, including a high-risk one confined to one component | `QA-PLAN.md` from [templates/qa-plan.md](templates/qa-plan.md) + `scenarios/TS-NNN-<slug>.md` from [templates/scenario.md](templates/scenario.md) |
+| Detailed | multi-component change, data migration or release, where order, shared environments or several executors need coordinating | Standard + `EXECUTION-PLAN.md` from [templates/execution-plan.md](templates/execution-plan.md) |
+
+Results go to `QA-REPORT.md` from [templates/qa-report.md](templates/qa-report.md) (light tier: the results columns of `QA.md`). Evidence files go to `evidence/` and are committed with the folder. One-off scripts written to execute cases go to `checks/` and are committed too; each asserts its expected result and exits non-zero when it is not met; they move into the project's test suite only when the user asks, so offer that separately, never as part of an approval. Derive `<slug>` from the spec or branch name. Follow the user's requested destination or existing project conventions when they exist. Read a template only when writing that file; its `<!-- -->` comments are instructions for you, not content to copy.
+
+## Proposal format
+
+Rate risks High/Medium/Low from impact and likelihood, with a one-line rationale; list realistic failure modes, not every edge case. Choose the approach (requirements-based, risk-based, regression, exploratory, or a mix), test levels, existing vs new tests and manual vs automated, and say why it fits.
+
+```text
+QA proposal: <change>
+Mode: <from-spec | verify | resume> · Source: <path or ref> · Code: <implemented | not implemented> (<what you checked>)
+
+Scope: in <...> · out <...>
+Preliminary (not QA results): <exactly what ran → what it returned, for the inputs tried>
+Risks (ranked)
+  R-1 <High|Med|Low>  <failure mode → impact> (basis: <file:line | preliminary>; covers <IDs>)
+Strategy: <approach, levels, existing vs new tests, manual vs automated> (<why>)
+Tier: <Light | Standard | Detailed> (<why>)
+Scenarios
+  TS-001 <name>    <covered IDs>
+Evidence: <what will prove the behavior>
+Exit: <measurable criteria, including how Blocked cases count>
+Spec findings: F-1 <ambiguous, untestable, contradictory or missing behavior> (<spec § or file:line>) → assumption: <...>
+Open questions: Q-1 <only questions that change scope, risk or expected behavior> → affects <scenarios or cases, or none>
+
+Approve, or tell me what to change.
+```
+
+Light tier: replace the Scenarios block with the checklist itself (ID, check, source, expected, evidence), so one approval covers proposal and plan; running it still needs a go-ahead, so ask for both in the closing line ("Approve, approve and run, or tell me what to change."). Omit empty blocks.
+
+## Before handing over files
+
+- [ ] Every approved requirement and material risk maps to a case or to an exclusion the user accepted
+- [ ] Every case has a Source, an observable expected result and the evidence that proves it
+- [ ] IDs and relative links resolve between plan, scenario files and report
+- [ ] Each open question lists the cases whose assertions its answer could change, and those cases are Blocked
+- [ ] Material risks discovered while writing were flagged for approval, not silently added
+- [ ] No expected result, command or piece of evidence is invented
+- [ ] Every statement about the code or the plan (callers, behavior, which cases cover what) matches a tool output you observed or the case files, and claims nothing beyond the inputs that ran
+
+Then tell the user the file list, coverage, open findings or blockers, and the next step.

@@ -1,0 +1,56 @@
+# Mode: verify implementation (after implementation, or resume)
+
+Goal: evidence that the implementation does what the source of truth says, and a report with a recommendation.
+
+## 1. Gather
+
+- The source of truth and the existing `qa/<slug>/` folder, if any.
+- The diff against the base (`git diff <base>...HEAD` plus uncommitted changes) and the files it touches. Take the base from the plan's Basis line, else the repository's default branch.
+- Existing tests that cover the touched code, and how the project runs them (package scripts, Makefile, CI config). Record only commands you have verified.
+
+## 2. Conformance review
+
+Before planning, compare each requirement with the diff. Preliminary checks (see Rules in SKILL.md) may support it:
+
+```text
+Conformance review: spec vs diff (preliminary: findings, not test results)
+  AC-1  Implemented  <file:line>
+  AC-2  Divergent    <file:line>: <what differs from the spec>
+  AC-3  Missing      <where it was expected>
+  Extra <behavior not in the spec>  <file:line> → new risk R-n
+```
+
+Nothing becomes Passed from this review or its preliminary checks. Divergent or Missing items become candidate defects or spec questions; Extra items become new risks.
+
+## 3. Plan
+
+- **No plan yet:** assess risks with the focus on what changed and on the conformance findings, send the proposal, stop for approval, then write the plan from the templates.
+- **Plan exists:** propose new or changed risks and cases from the conformance findings as an amendment, in chat. After approval, record it in the plan's Amendments line and update the affected scenario files. Unchanged parts need no re-approval.
+- **`automated (to implement)` cases:** point them to the tests that now exist. Tests still missing are a coverage gap to report. To execute those cases, write one-off scripts in `qa/<slug>/checks/`; add tests to the project's suite only when the user asks.
+
+## 4. Execute (only when authorized)
+
+- **Readiness:** confirm commit or build, environment, isolated test data and prerequisites. A missing prerequisite makes a case Blocked, not Skipped.
+- **Order:** fast and smoke checks first, then high-priority cases, then integration, regression and manual cases. Run independent suites in parallel when they share no fixtures.
+- **Record every attempt:** case ID, date, build, status, actual vs expected, evidence path. Each evidence file starts with `$ ` and the exact command as run, quotes included, so it re-runs without edits; never abbreviate it, rebuild it from arguments or replace it with a placeholder. Save small text evidence (log excerpts, query output, timing data) under `evidence/`. Link large artifacts instead of copying them. Never store secrets, credentials or personal data.
+- **On failure:** confirm it reproduces (do not retry until it passes), record a defect D-n with expected, actual, steps and location, stop the cases that depend on it, and tell the user.
+- **A broken check script:** if a failure comes from the script, not the product, record that attempt as a script defect, save the corrected script under a new name and run it as the next attempt.
+- **After a fix:** retest the failed case, rerun the scenarios the fix's diff can affect, and write down that retest scope and why.
+- **Manual cases:** give the user exact steps and what to report back, and write the same steps into the report (light tier: the Manual steps line of `QA.md`) so they outlive the chat. Until the user reports, the case is Blocked ("awaiting user report"). Record their outcome as "reported by user" with the evidence they provide.
+- **Open questions:** a case whose expected result depends on an unanswered Q-n is Blocked; ask the question again in the summary.
+- **Probes outside the plan:** read-only only. Save their evidence like any other, record them under "Findings outside the plan" in the report, and propose in chat the cases they suggest, marked "needs approval". A finding never becomes a request to the user; the only checks you ask the user to perform are approved manual cases.
+
+## 5. Report
+
+Write `QA-REPORT.md` from [../templates/qa-report.md](../templates/qa-report.md) (light tier: fill the results columns of `QA.md`). Set the plan status to `Executed <date>` with a link to the report. Evaluate exit criteria against actual evidence only. Recommend Ready, Not ready or Conditional with the rationale; the user owns the release decision and the acceptance of residual risk.
+
+End with a short chat summary:
+
+```text
+QA executed: <change> → <Ready | Not ready | Conditional>
+  <counts by latest status> · <open defects> (<defects found → fixed → retested>)
+  Blocked/Skipped: <case>: <reason and what is needed, with steps for manual work>
+  Residual: <untested or accepted risks>
+  Outside the plan: <finding> → proposed <case> (needs approval)
+  Report: qa/<slug>/QA-REPORT.md
+```
