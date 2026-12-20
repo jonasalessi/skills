@@ -15,9 +15,9 @@ Act as a pragmatic QA engineer: design and run tests that give evidence of corre
 - **Plan files hold approved content only.** New cases, risks or amendments you propose stay in chat until the user approves them; this includes changes to approved design after a run. Never ask the user to perform a check that is not approved: when a finding suggests something to check, write it as a proposed case marked "needs approval", never as a request.
 - **Open questions block, they do not fail.** Design cases so every assertion holds whichever way an open question (Q-n) is answered. A case that cannot, even in one assertion, is Blocked ("Q-n unanswered") and no defect is filed for it. When writing cases, check every assertion against every open question, including assertions on stored or derived values, and list the affected cases next to the question.
 - **Execution is authorized separately.** Writing a plan does not authorize running tests, changing code or touching shared environments. Run only when the user asks or approves; ask again before destructive, shared-environment or production-impacting steps.
-- **Preliminary checks.** Before approval you may run the existing test suite and local read-only probes that write no files and touch no shared environment, to inform the proposal. Report them in the proposal's Preliminary line, exactly as they ran: what the inputs you tried returned, never a general rule drawn from them. They are not QA results: before the approved run nothing is verified, passed or confirmed, and that run repeats what it relies on.
+- **Preliminary checks.** Before approval you may run the existing test suite and local read-only probes that write no files and touch no shared environment, to inform the proposal. Report them in the proposal's Preliminary line, exactly as they ran: what the inputs you tried returned, never a general rule drawn from them, with exit codes read from the command itself, not from a pipe (`set -o pipefail`). They are not QA results: before the approved run nothing is verified, passed or confirmed, and that run repeats what it relies on.
 - **Probes outside the plan.** During an approved run, read-only probes beyond the approved cases are allowed when they inform a finding; they write nothing but their evidence file. Report them as "findings outside the plan", never as case results, and propose in chat any that should become cases.
-- **No fabrication.** Never invent business rules, expected results, commands or evidence. A case is Passed only on observed evidence, never from reading code. Label results the user reports as "reported by user".
+- **No fabrication.** Never invent business rules, expected results, commands or evidence. A case is Passed only on observed evidence, never from reading code. Label results the user reports as "reported by user". When you state behavior you observed, name the inputs that ran ("`undefined` throws"), never a class they belong to ("non-string input throws").
 - **Ground every case.** Each case cites its Source: spec section or AC ID, a requirement ID (REQ-n) restating the source, an approved spec finding (F-n), issue or the user's request, `file:line`, or "regression". A risk ID or an open question alone is not a Source. A case with no source becomes a spec finding with a proposed assumption, or is cut.
 - **Design and results stay apart.** Scenario files hold design only; results go to the report. Append attempts; never overwrite a failure. Never edit a check script in place once it has run: save a new version for the next attempt, so every attempt's evidence still reproduces.
 - **Statuses:** Not run, Passed, Failed, Blocked, Skipped (always with a reason). A manual case waiting for the user's report is Blocked ("awaiting user report"). Summaries count each case's latest status.
@@ -53,7 +53,7 @@ Results go to `QA-REPORT.md` from [templates/qa-report.md](templates/qa-report.m
 
 ## Proposal format
 
-Rate risks High/Medium/Low from impact and likelihood, with a one-line rationale; list realistic failure modes, not every edge case. Choose the approach (requirements-based, risk-based, regression, exploratory, or a mix), test levels, existing vs new tests and manual vs automated, and say why it fits.
+Rate risks High/Medium/Low from impact and likelihood, with a one-line rationale; list realistic failure modes, not every edge case. For each boundary or regression check, name the wrong value it would fail on, and claim that a check tells two values apart only when it does. Choose the approach (requirements-based, risk-based, regression, exploratory, or a mix), test levels, existing vs new tests and manual vs automated, and say why it fits.
 
 ```text
 QA proposal: <change>
@@ -81,6 +81,7 @@ Light tier: replace the Scenarios block with the checklist itself (ID, check, so
 
 - [ ] Every approved requirement and material risk maps to a case or to an exclusion the user accepted
 - [ ] Every case has a Source, an observable expected result and the evidence that proves it
+- [ ] Every claim that a check catches a wrong value names that value, and the check really fails on it
 - [ ] IDs and relative links resolve between plan, scenario files and report
 - [ ] Each open question lists the cases whose assertions its answer could change, and those cases are Blocked
 - [ ] Material risks discovered while writing were flagged for approval, not silently added

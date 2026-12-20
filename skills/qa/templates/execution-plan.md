@@ -25,5 +25,5 @@
 - Failures: confirm the failure reproduces, record a defect, stop dependent cases, notify the user. Do not retry until it passes.
 - Retest: the failed case plus every scenario the fix's diff can affect, with the reason recorded.
 - Cleanup and restoration: <...>
-- Evidence: `evidence/`, small text files committed with the folder, each starting with `$ ` and the exact re-runnable command; one-off scripts in `checks/`; large artifacts linked; no secrets or personal data.
+- Evidence: `evidence/`, small text files committed with the folder, each holding one command on its first line after `$ `, exactly as run; one-off scripts in `checks/`; large artifacts linked; no secrets or personal data.
 - Exit criteria: see [QA-PLAN.md](QA-PLAN.md#entry-and-exit-criteria).
