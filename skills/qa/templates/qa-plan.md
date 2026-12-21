@@ -1,6 +1,6 @@
 # QA Plan: <change>
 
-- Status: <Draft (pending approval) | Approved YYYY-MM-DD | Executed YYYY-MM-DD → see [QA-REPORT.md](QA-REPORT.md)>
+- Status: <Draft (pending approval) | Approved YYYY-MM-DD | Approved YYYY-MM-DD · Executed YYYY-MM-DD → see [QA-REPORT.md](QA-REPORT.md)>
 - Mode: <from-spec | verify>
 - Source: <spec path, plan, issue or PR> (<requirement IDs>)
 - Basis: <branch @ commit> (<before | after> implementation)

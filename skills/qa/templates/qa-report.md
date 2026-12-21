@@ -64,4 +64,4 @@
 
 - <what did not run (untested, blocked or excluded) → impact if it fails; a risk, not a result>
 
-**<Ready | Not ready | Conditional>:** <rationale and conditions>. The release decision is the user's.
+**<Ready | Not ready | Conditional>:** <rationale and conditions, citing case and defect IDs rather than restating behavior>. The release decision is the user's.
