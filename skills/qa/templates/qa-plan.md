@@ -6,10 +6,14 @@
 - Basis: <branch @ commit> (<before | after> implementation)
 - Amendments: <YYYY-MM-DD: what changed, approved by user> <!-- omit until there is one -->
 
+## Objective
+
+<What is validated and why it matters, in one or two sentences.>
+
 ## Scope
 
 In: <requirement IDs and behaviors>. Out: <exclusions and why>.
-Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (options; recommendation) → affected cases (Blocked until the user chooses), or none>. Dependencies: <dependency → impact>.
+Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (options; recommendation) → affected cases (Blocked until the user chooses), or none>.
 
 ## Risks
 
@@ -24,14 +28,19 @@ Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (o
 - Approach: <requirements-based / risk-based / regression / exploratory / mix> (<why it fits>)
 - Levels and types: <unit, integration, e2e, manual, non-functional>
 - Existing vs new tests: <suites reused; tests to implement>
-- Environment and data: <environment, fixtures, mocks, isolation>
 - Limitations and trade-offs: <what is not covered and why>
 
 ## Scenarios
 
-| ID | File | Covers | Priority |
-|---|---|---|---|
-| TS-001 | [<name>](scenarios/TS-001-<slug>.md) | <requirement and risk IDs> | <High/Med/Low> |
+| ID | File | Type | Covers | Priority |
+|---|---|---|---|---|
+| TS-001 | [<name>](scenarios/TS-001-<slug>.md) | <happy / edge / failure> | <requirement and risk IDs> | <High/Med/Low> |
+
+## Test data and environment
+
+- Data: <fixtures and datasets, how each run is isolated and reset>
+- Environment: <where it runs, versions, access needed>
+- Dependencies: <service or tool → impact if unavailable, and the cases it blocks>
 
 ## Tests to write during implementation
 

@@ -36,9 +36,9 @@
 
 ## Defects
 
-| ID | Case | Severity | Description | Status |
-|---|---|---|---|---|
-| D-n | TC-NNN | <High/Med/Low (risk)> | <expected vs actual, location> | <Open / Fixed in commit · retested> |
+| ID | Case | Severity | Inputs → actual vs expected | Steps (evidence command) | Location | Status |
+|---|---|---|---|---|---|---|
+| D-n | TC-NNN | <High/Med/Low (risk)> | <each input that ran → what it returned, against the expected result> | <`$ <command>` from the evidence file> | <file:line> | <Open / Fixed in commit · retested> |
 
 ## Pending manual cases
 
