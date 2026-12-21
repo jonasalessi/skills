@@ -34,7 +34,7 @@ Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (o
 
 | ID | File | Type | Covers | Priority |
 |---|---|---|---|---|
-| TS-001 | [<name>](scenarios/TS-001-<slug>.md) | <happy / edge / failure> | <requirement and risk IDs> | <High/Med/Low> |
+| TS-001 | [<name>](scenarios/TS-001-<slug>.md) | <happy / edge / failure / regression> | <requirement and risk IDs> | <High/Med/Low> |
 
 ## Test data and environment
 

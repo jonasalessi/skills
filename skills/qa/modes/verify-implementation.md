@@ -44,13 +44,14 @@ Nothing becomes Passed from this review or its preliminary checks. Divergent or 
 
 Write `QA-REPORT.md` from [../templates/qa-report.md](../templates/qa-report.md) (light tier: fill the existing `QA.md` in place: only the Result and Evidence cells, attempt rows and the lines below the table change, and no template `<!-- -->` comment is copied into it). Set the plan status to `Executed <date>` with a link to the report. Evaluate exit criteria against actual evidence only. Recommend Ready, Not ready or Conditional with the rationale; the user owns the release decision and the acceptance of residual risk.
 
-End with a short chat summary:
+End with a short chat summary. State behavior only on its Results line, each case as the inputs that ran → what they returned; anywhere else in chat, refer to cases by ID and never restate their results as a rule. Questions and proposals needing approval may follow it.
 
 ```text
 QA executed: <change> → <Ready | Not ready | Conditional>
   <counts by latest status> · <open defects> (<defects found → fixed → retested>)
+  Results: <case>: <each input that ran → what it returned> · <case>: ...
   Blocked/Skipped: <case>: <reason and what is needed; for manual work, the full steps, not a pointer>
-  Residual: <untested or accepted risks>
+  Residual: <what did not run or was accepted → impact if it fails; a risk, not a result>
   Outside the plan: <finding> → proposed <case> (needs approval)
   Report: qa/<slug>/QA-REPORT.md
 ```
