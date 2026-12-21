@@ -10,7 +10,7 @@ Goal: evidence that the implementation does what the source of truth says, and a
 
 ## 2. Conformance review
 
-Before planning, compare each requirement with the diff. Preliminary checks (see Rules in SKILL.md) may support it:
+Before planning, compare each requirement with the diff by reading the code. Each status rests on the code line it cites. Probe results never appear in this review: they go in the proposal's Preliminary line, each input → what it returned.
 
 ```text
 Conformance review: spec vs diff (preliminary: findings, not test results)
