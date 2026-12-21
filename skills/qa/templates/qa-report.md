@@ -48,7 +48,7 @@
 
 ## Findings outside the plan
 
-<!-- Read-only probes beyond the approved cases: observations, not case results. Omit if none. -->
+<!-- Read-only probes beyond the approved cases: observations, not case results. List probes that found nothing too. If no probe ran, write "No probes run." instead of omitting the section. -->
 
 | Finding | Probe and evidence | Proposed case (needs approval) |
 |---|---|---|
