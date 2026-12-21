@@ -36,7 +36,7 @@ Nothing becomes Passed from this review or its preliminary checks. Divergent or 
 - **On failure:** confirm it reproduces (do not retry until it passes), record a defect D-n with expected, actual, steps and location, stop the cases that depend on it, and tell the user.
 - **A broken check script:** if a failure comes from the script, not the product, record that attempt as a script defect, save the corrected script under a new name and run it as the next attempt.
 - **After a fix:** retest the failed case, rerun the scenarios the fix's diff can affect, and write down that retest scope and why.
-- **Manual cases:** give the user exact steps and what to report back, and write the same steps into the report (light tier: the Manual steps line of `QA.md`) so they outlive the chat. Until the user reports, the case is Blocked ("awaiting user report"). Record their outcome as "reported by user" with the evidence they provide.
+- **Manual cases:** give the user, in chat, the exact steps in full (never only a pointer to a file) and what to report back, and write the same steps into the report (light tier: the Manual steps line of `QA.md`) so they outlive the chat. Until the user reports, the case is Blocked ("awaiting user report"). Record their outcome as "reported by user" with the evidence they provide.
 - **Open questions:** a case whose expected result depends on an unanswered Q-n is Blocked; ask the question again in the summary.
 - **Probes outside the plan:** read-only only. Save their evidence like any other, record them under "Findings outside the plan" in the report, and propose in chat the cases they suggest, marked "needs approval". A finding never becomes a request to the user; the only checks you ask the user to perform are approved manual cases.
 
@@ -49,7 +49,7 @@ End with a short chat summary:
 ```text
 QA executed: <change> → <Ready | Not ready | Conditional>
   <counts by latest status> · <open defects> (<defects found → fixed → retested>)
-  Blocked/Skipped: <case>: <reason and what is needed, with steps for manual work>
+  Blocked/Skipped: <case>: <reason and what is needed; for manual work, the full steps, not a pointer>
   Residual: <untested or accepted risks>
   Outside the plan: <finding> → proposed <case> (needs approval)
   Report: qa/<slug>/QA-REPORT.md
