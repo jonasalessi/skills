@@ -9,7 +9,7 @@
 ## Scope
 
 In: <requirement IDs and behaviors>. Out: <exclusions and why>.
-Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n → affected cases (Blocked), or none>. Dependencies: <dependency → impact>.
+Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (options; recommendation) → affected cases (Blocked until the user chooses), or none>. Dependencies: <dependency → impact>.
 
 ## Risks
 

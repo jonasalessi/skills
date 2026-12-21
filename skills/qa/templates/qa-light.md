@@ -10,9 +10,9 @@
 |---|---|---|---|---|---|
 | C-1 | <what is verified> | <spec § or AC, F-n, issue, file:line, or regression> | <observable result> | <what proves it> | <Not run / Passed / Failed / Blocked / Skipped: reason> |
 
-Defects: <D-n: expected vs actual, location, status> <!-- omit if none -->
+Defects: <D-n: expected vs actual, location, status, or "none"> <!-- write "none" rather than omitting it once executed -->
 
-Findings outside the plan: <read-only probe → observation, evidence path; not a result> <!-- omit if none -->
+Findings outside the plan: <read-only probe → what it returned, evidence path; not a result> <!-- list probes that found nothing too; write "no probes run" if none ran -->
 
 Manual steps: <C-n: exact steps and what to report back> <!-- omit if no manual check is pending -->
 
