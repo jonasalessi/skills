@@ -62,6 +62,6 @@
 
 ## Residual risk and recommendation
 
-- <untested, blocked or excluded coverage → impact>
+- <what did not run (untested, blocked or excluded) → impact if it fails; a risk, not a result>
 
 **<Ready | Not ready | Conditional>:** <rationale and conditions>. The release decision is the user's.
