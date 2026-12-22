@@ -55,7 +55,7 @@ Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (o
 1. <TS/TC IDs> (<level, mode>; <prerequisite>) → <verified command, or how it will be confirmed>
 2. <...>
 
-Stop rules: <what blocks later steps>. Retest: <failed case + scenarios the fix can affect>.
+Stop rules: <copied from the approved proposal's Stop rules line>. Retest: <failed case + scenarios the fix can affect>.
 
 ## Entry and exit criteria
 

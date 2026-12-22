@@ -5,7 +5,7 @@
 - Mode: <from-spec | verify> · Source: <spec, issue or PR> · Basis: <branch @ commit>
 - Risks: <R-1 High/Med/Low: failure mode → impact; one line each>
 
-<!-- Design columns (ID to Evidence) are filled when planning. When executing, fill Result and add the evidence file link to the Evidence cell, keeping its approved text. A retest adds a new row "C-1 attempt 2" that repeats C-1's approved Type, Check, Source and Expected word for word; only Evidence and Result differ. Never overwrite a result. Each evidence file holds one command, on its first line after `$ `, exactly as run. -->
+<!-- Design columns (ID to Evidence) are filled when planning. When executing, fill Result and add the evidence file link to the Evidence cell, keeping its approved text. A retest adds a new row "C-1 attempt 2" that repeats C-1's approved Type, Check, Source and Expected word for word; only Evidence and Result differ. Never overwrite a result. Each evidence file holds one command, on its first line after `$ `, exactly as run from the project root. -->
 
 | ID | Type | Check | Source | Expected | Evidence | Result |
 |---|---|---|---|---|---|---|
