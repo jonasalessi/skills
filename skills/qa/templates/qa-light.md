@@ -17,4 +17,4 @@ Findings outside the plan: <read-only probe → what it returned, evidence path;
 
 Manual steps: <C-n: the approved steps in full and what to report back; nothing added (extra steps are proposals, in chat)> <!-- omit if no manual check is pending -->
 
-Recommendation: <Ready | Not ready | Conditional>: <rationale citing case and defect IDs, not restating behavior>. Untested: <cases or risks, or "none">.
+Recommendation: <Ready | Not ready | Conditional>: <rationale citing case and defect IDs, not restating behavior>. Untested: <cases or risks, or "none">. The release decision is the user's.
