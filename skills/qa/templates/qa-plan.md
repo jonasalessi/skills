@@ -19,9 +19,9 @@ Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (o
 
 <!-- Define what High/Medium/Low mean for this change when it is not obvious. -->
 
-| ID | Failure mode and impact | Likelihood | Priority | Rationale | Coverage |
-|---|---|---|---|---|---|
-| R-1 | <what fails → who or what is affected> | <High/Med/Low> | <High/Med/Low> | <why> | <TC IDs, or "Excluded: reason (accepted by user)"> |
+| ID | Failure mode and impact | Rating | Rationale | Coverage |
+|---|---|---|---|---|
+| R-1 | <what fails → who or what is affected> | <High/Med/Low, as approved> | <the approved rationale> | <TC IDs, or "Excluded: reason (accepted by user)"> |
 
 ## Strategy
 
