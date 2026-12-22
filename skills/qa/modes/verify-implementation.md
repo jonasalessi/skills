@@ -18,9 +18,16 @@ Conformance review: spec vs diff (preliminary: findings, not test results)
   AC-2  Divergent    <file:line>: <what differs from the spec>
   AC-3  Missing      <where it was expected>
   Extra <behavior not in the spec>  <file:line> → new risk R-n
+  Cost  <file:line: the loop, scan, query or process start the change adds, and what its work grows with> → new risk R-n (or "none added")
+  Stale <doc file:line the diff does not touch: the statement the change makes false> → F-n (or "none; searched <files> for <terms>")
 ```
 
 Nothing becomes Passed from this review or its preliminary checks. Divergent or Missing items become candidate defects or spec questions; Extra items become new risks.
+
+The Cost and Stale lines are always filled in, because right results and passing tests hide both:
+
+- **Cost:** follow each piece of added work to its callers and ask how often it runs and over how much. Work that is repeated for every item of a collection that can grow (rereading an order's history for each of its lines) is a risk even when every result is right. Its case runs the code at two sizes, the second several times the first, and compares the work done: count reads or calls where the code allows it, time it otherwise. When nothing states a limit, the limit is a spec finding with an assumption.
+- **Stale:** search the user-facing text the diff does not touch (README, docs, help, setting descriptions) for the behavior the change replaces, by its old wording, names, messages and limits, and read in full each page that describes the feature, limitations included, not only its diff. A statement the change makes false becomes a spec finding whose assumption is that the text must change; the report lists it as open until it does.
 
 ## 3. Plan
 
