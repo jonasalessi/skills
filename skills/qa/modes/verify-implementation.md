@@ -44,12 +44,13 @@ Nothing becomes Passed from this review or its preliminary checks. Divergent or 
 
 Write `QA-REPORT.md` from [../templates/qa-report.md](../templates/qa-report.md) (light tier: fill the existing `QA.md` in place: only the Result and Evidence cells, attempt rows and the lines below the table change, and no template `<!-- -->` comment is copied into it). Add `Executed <date>` to the plan's status line after the approval date, with a link to the report, even when cases are still Blocked; a later run adds its own date. Evaluate exit criteria against actual evidence only. Recommend Ready, Not ready or Conditional with the rationale, citing case and defect IDs rather than restating behavior; the user owns the release decision and the acceptance of residual risk.
 
-End with a short chat summary. You may open it with one sentence, in this form only: `<Ready | Not ready | Conditional>: <the case and defect IDs that decide it>` ("Not ready: C-3 and C-4 failed (D-1, D-2)."). State behavior only on its Results line, each case as the inputs that ran → what they returned; anywhere else in chat, refer to cases and defects by ID, and never say what the failing inputs have in common ("orders with a coupon", "amounts between 10 and 20"): that is a rule, not a result. Questions and proposals needing approval may follow it.
+End with a short chat summary. You may open it with one sentence, in this form only: `<Ready | Not ready | Conditional>: <the case and defect IDs that decide it>` ("Not ready: C-3 and C-4 failed (D-1, D-2)."). State behavior only on its Results line, each case as the inputs that ran → what they returned, and why a defect happens only as its cause on the Defects line: the code line that does it and what that line does, read from the code. Anywhere else in chat, refer to cases and defects by ID, and never say what the failing inputs have in common ("orders with a coupon", "amounts between 10 and 20"): that is a rule, not a result. Questions and proposals needing approval may follow it.
 
 ```text
 QA executed: <change> → <Ready | Not ready | Conditional>
   <counts by latest status> · <open defects> (<defects found → fixed → retested>)
   Results: <case>: <each input that ran → what it returned; for a test suite, the totals it printed> · <case>: ...
+  Defects: <D-n>: <the inputs that ran → what they returned> · cause: <file:line: what that line does> · <D-n>: ... (or "none")
   Blocked/Skipped: <case>: <reason and what is needed; for manual work, the full steps, not a pointer>
   Residual: <what did not run or was accepted → impact if it fails; a risk, not a result>
   Outside the plan: <finding> → proposed <case> (needs approval)
