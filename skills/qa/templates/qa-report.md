@@ -18,7 +18,7 @@
 
 ## Conformance review (spec vs code)
 
-<!-- verify mode: findings, not test results -->
+<!-- verify mode: findings, not test results. An item with an open defect is Divergent here, even if the review before the run said Implemented. -->
 
 | Item | Result | Location | Follow-up |
 |---|---|---|---|
@@ -36,9 +36,9 @@
 
 ## Defects
 
-| ID | Case | Severity | Inputs → actual vs expected | Steps (evidence command) | Location | Status |
-|---|---|---|---|---|---|---|
-| D-n | TC-NNN | <High/Med/Low (risk)> | <each input that ran → what it returned, against the expected result> | <`$ <command>` from the evidence file> | <file:line> | <Open / Fixed in commit · retested> |
+| ID | Case | Severity | Inputs → actual vs expected | Steps (evidence command) | Location | Base version | Status |
+|---|---|---|---|---|---|---|---|
+| D-n | TC-NNN | <High/Med/Low (risk)> | <each input that ran → what it returned, against the expected result> | <`$ <command>` from the evidence file> | <file:line> | <what it returned for these inputs, or "not run"> | <Open / Fixed in commit · retested> |
 
 ## Pending manual cases
 

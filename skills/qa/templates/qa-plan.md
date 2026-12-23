@@ -13,7 +13,7 @@
 ## Scope
 
 In: <requirement IDs and behaviors>. Out: <exclusions and why>.
-Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (options; recommendation) → affected cases (Blocked until the user chooses), or none>.
+Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (the AC-n, REQ-n or F-n it comes from): options; today: <file:line, or input → result; what the base version did>; recommendation → affected cases (Blocked until the user chooses), or none>.
 
 ## Risks
 
@@ -25,6 +25,7 @@ Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (o
 
 ## Strategy
 
+- Tier: <Standard | Detailed> (<why, as approved>)
 - Approach: <requirements-based / risk-based / regression / exploratory / mix> (<why it fits>)
 - Levels and types: <unit, integration, e2e, manual, non-functional>
 - Existing vs new tests: <suites reused; tests to implement>

@@ -7,6 +7,8 @@
 
 <!-- Design only: results go to QA-REPORT.md. Use the table by default. -->
 
+<!-- Priority: the rating of the highest approved risk the case covers, else Low. -->
+
 | TC | Source | Priority | Mode | Steps | Expected | Evidence |
 |---|---|---|---|---|---|---|
 | TC-NNN | <spec §AC-n, F-n, issue, file:line, or regression> | <High/Med/Low> | <automated (to implement / existing) / manual> | <ordered actions> | <observable result, state change, and what must not happen> | <test output, query, log, screenshot> |
