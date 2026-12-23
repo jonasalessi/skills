@@ -19,10 +19,10 @@
 |---|---|---|---|---|---|---|
 | C-1 | <happy / edge / failure / regression> | <what is verified> | <spec § or AC, F-n, issue, file:line, or regression> | <observable result> | <what proves it> | <Not run / Passed / Failed / Blocked / Skipped: reason> |
 
-Defects: <D-n High/Med/Low: inputs that ran → what they returned, vs expected; steps: the evidence command; location; base: what it returned for them, or "not run"; status, or "none"> <!-- write "none" rather than omitting it once executed -->
+Defects: <D-n High/Med/Low, status: `<input that ran>` → what it returned, for each input, with no title in words; expected; steps: the evidence command; location; base: what it returned for them, or "not run" → regression | older gap | new | unknown; or "none"> <!-- write "none" rather than omitting it once executed -->
 
 Findings outside the plan: <read-only probe → what it returned, evidence path; not a result> <!-- list probes that found nothing too; write "no probes run" if none ran -->
 
 Manual steps: <C-n: the approved steps in full and what to report back; nothing added (extra steps are proposals, in chat)> <!-- omit if no manual check is pending -->
 
-Recommendation: <Ready | Not ready | Conditional>: <rationale citing case and defect IDs, not restating behavior>. Untested: <cases or risks, or "none">. The release decision is the user's.
+Recommendation: <Ready | Not ready | Conditional>: <rationale citing case and defect IDs, not restating behavior>. Untested: <cases or risks, or "none">. Limits: <each case, manual ones included, whose steps also pass on the base version or never reach the change: its pass does not show that the change works or is deployed; or "none">. The release decision is the user's. <!-- after a retest add a new dated line; the earlier one stays -->
