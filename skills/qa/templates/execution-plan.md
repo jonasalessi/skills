@@ -17,7 +17,7 @@
 
 - Parallel groups: <independent cases or suites that share no fixtures>
 - Sequential or exclusive: <cases needing shared state or exclusive resources>
-- Executor: <agent, CI, user; only when agreed>
+- Executor: <local steps: agent or CI> · <each step on a shared or production environment: the user or their release job, or "the agent, agreed on <date>">
 
 ## Control flow
 
