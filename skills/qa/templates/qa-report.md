@@ -38,7 +38,7 @@
 
 | ID | Case | Severity | Inputs → actual vs expected | Steps (evidence command) | Location | Base version | Status |
 |---|---|---|---|---|---|---|---|
-| D-n | TC-NNN | <High/Med/Low (risk)> | <each input that ran → what it returned, against the expected result; a count for each effect> | <`$ <command>` from the evidence file> | <file:line of the statement itself: what it does> | <what it returned for these inputs, or "not run" (<why>)> | <Open / Fixed in commit · retested> |
+| D-n | TC-NNN | <High/Med/Low (risk)> | <each input that ran → what it returned, against the expected result; a count for each effect> | <`$ <command>` from the evidence file> | <file:line of the statement itself: what it does> | <what it returned for these inputs, or "not run" (<why>)> → <regression / older gap / new / unknown> | <Open / Fixed in commit · retested> |
 
 ## Pending manual cases
 
@@ -64,4 +64,4 @@
 
 - <what did not run (untested, blocked or excluded) → impact if it fails; a risk, not a result>
 
-**<Ready | Not ready | Conditional>:** <rationale and conditions, citing case and defect IDs rather than restating behavior>. The release decision is the user's.
+**<Ready | Not ready | Conditional>:** <rationale and conditions, citing case and defect IDs rather than restating behavior>. Limits: <each case, manual ones included, whose steps also pass on the base version or never reach the change: its pass does not show that the change works or is deployed; or "none">. The release decision is the user's.

@@ -12,7 +12,7 @@
 
 ## Scope
 
-In: <requirement IDs and behaviors>. Out: <exclusions and why>.
+In: <requirement IDs and behaviors>. Out: <each thing left out, by name (why it gets no case), as approved; nothing here about how the code or the base version behaves>.
 Assumptions: <F-n → assumption, confirmed or pending>. Open questions: <Q-n (the AC-n, REQ-n or F-n it comes from): options; today: <file:line, or input → result; what the base version did>; recommendation → affected cases (Blocked until the user chooses), or none>.
 
 ## Risks
@@ -61,4 +61,4 @@ Stop rules: <copied from the approved proposal's Stop rules line>. Retest: <fail
 ## Entry and exit criteria
 
 - Entry: <build available, environment ready, data seeded, ...>
-- Exit: <e.g. all High cases Passed with evidence; no open High defects; exclusions recorded>
+- Exit: <as approved; a Failed case of any requirement leaves it unmet>

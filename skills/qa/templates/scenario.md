@@ -3,7 +3,7 @@
 - Objective: <behavior verified or risk addressed>
 - Covers: <requirement and risk IDs>
 - Shared setup: <environment, seeded data, mocks, fake clock, ...>
-- Cleanup: <what to reset afterwards> <!-- omit if none -->
+- Cleanup: <what to reset afterwards, as approved in Data and environment; a step that is not there is a proposal, in chat> <!-- omit if none -->
 
 <!-- Design only: results go to QA-REPORT.md. Use the table by default. -->
 
