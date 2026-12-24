@@ -19,7 +19,7 @@
 |---|---|---|---|---|---|---|
 | C-1 | <happy / edge / failure / regression> | <what is verified> | <spec § or AC, F-n, issue, file:line, or regression> | <observable result> | <what proves it> | <Not run / Passed / Failed / Blocked / Skipped: reason> |
 
-Defects: <D-n High/Med/Low, status: `<input that ran>` → what it returned, for each input, with no title in words; expected; steps: the evidence command; location; base: what it returned for them, or "not run" → regression | older gap | new | unknown; or "none"> <!-- write "none" rather than omitting it once executed -->
+Defects: <D-n High/Med/Low, status: `<input that ran>` → what it returned, for each input, with no title in words; expected; "rests on F-n" when only that assumption says what to expect; steps: the evidence command; location (when two programs disagree, the line on both sides and which one breaks the source); base: what it returned for them, or "not run" → regression | older gap | new | unknown; or "none"> <!-- write "none" rather than omitting it once executed -->
 
 Findings outside the plan: <read-only probe → what it returned, evidence path; not a result> <!-- list probes that found nothing too; write "no probes run" if none ran -->
 
