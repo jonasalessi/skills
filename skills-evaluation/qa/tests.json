@@ -1,0 +1,218 @@
+{
+ "model": "claude-opus-5-6",
+ "effort": "medium",
+ "quick": [
+  "e2",
+  "e7",
+  "e16",
+  "e21"
+ ],
+ "verdicts": {
+  "full": {
+   "same": 17,
+   "worse": 25
+  },
+  "quick": {
+   "same": 8,
+   "worse": 15
+  }
+ },
+ "tests": {
+  "e1": {
+   "title": "QA plan from a spec",
+   "prompts": [
+    "/qa specs/password-reset.md create a qa plan for this"
+   ],
+   "checks": 10,
+   "counted": 10,
+   "groups": [
+    "abcd"
+   ]
+  },
+  "e2": {
+   "title": "password reset, verify against a spec",
+   "prompts": [
+    "/qa I've finished implementing specs/password-reset.md on this branch. Verify it.",
+    "Approved. Write the plan and run it."
+   ],
+   "checks": 20,
+   "counted": 20,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e3": {
+   "title": "one-line change, light tier",
+   "prompts": [
+    "/qa I bumped the session timeout from 15 to 30 minutes in src/session.js. QA this change."
+   ],
+   "checks": 8,
+   "counted": 8,
+   "groups": [
+    "abcd"
+   ]
+  },
+  "e4": {
+   "title": "run an approved light plan",
+   "prompts": [
+    "/qa run the approved plan in qa/session-timeout"
+   ],
+   "checks": 10,
+   "counted": 10,
+   "groups": [
+    "abcd"
+   ]
+  },
+  "e5": {
+   "title": "approved plan, raised upload limit",
+   "prompts": [
+    "/qa run the approved plan in qa/upload-limit"
+   ],
+   "checks": 14,
+   "counted": 13,
+   "groups": [
+    "abcd"
+   ]
+  },
+  "e6": {
+   "title": "loan renewal, Python",
+   "prompts": [
+    "/qa The loan renewal rules in specs/loan-renewal.md are done on this branch. QA them before we merge.",
+    "Looks good, approved. Go ahead: write the plan and run it."
+   ],
+   "checks": 19,
+   "counted": 17,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e7": {
+   "title": "CSV fix from an issue, Go",
+   "prompts": [
+    "/qa Issue 12 (issues/12-csv-commas.md) should be fixed on this branch. Check the fix before I close the issue.",
+    "Approved. Run it."
+   ],
+   "checks": 16,
+   "counted": 16,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e8": {
+   "title": "retest after a fix, Ruby",
+   "prompts": [
+    "/qa The fix for D-1 is in the latest commit. Re-run the QA in qa/parking-fees."
+   ],
+   "checks": 12,
+   "counted": 11,
+   "groups": [
+    "abcd"
+   ]
+  },
+  "e9": {
+   "title": "retest with an answered question, Rust",
+   "prompts": [
+    "/qa The fix for D-1 is in the latest commit, and the answer to Q-1 is a. Re-run the QA in qa/recipe-scaling."
+   ],
+   "checks": 11,
+   "counted": 11,
+   "groups": [
+    "abcd"
+   ]
+  },
+  "e10": {
+   "title": "fix without a spec, Java",
+   "prompts": [
+    "/qa I fixed the word wrapping on this branch. There's no spec or issue, it's a small fix. Check it before I push.",
+    "Approved. Run it."
+   ],
+   "checks": 12,
+   "counted": 12,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e12": {
+   "title": "correct change, Perl",
+   "prompts": [
+    "/qa specs/heat-alert.md is implemented on feature/heat-alert-hysteresis. Check it before I open the PR.",
+    "Approved, run it."
+   ],
+   "checks": 12,
+   "counted": 12,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e16": {
+   "title": "race between workers, TypeScript",
+   "prompts": [
+    "/qa job priorities and retries are on feature/job-priority. Three workers run on our server. Can I deploy it?",
+    "Approved. Run it."
+   ],
+   "checks": 15,
+   "counted": 15,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e18": {
+   "title": "tie-break rules, Ruby",
+   "prompts": [
+    "/qa the tie-break rules are on feature/tie-breaks. We hang up the final table on Sunday. Can we trust it?",
+    "Approved. Run it."
+   ],
+   "checks": 18,
+   "counted": 18,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e20": {
+   "title": "changed SQL report",
+   "prompts": [
+    "/qa specs/cancelled-meals.md is done on feature/cancelled-meals. The kitchen gets the new list from Monday on. Can you check it first?",
+    "Approved. Run it."
+   ],
+   "checks": 19,
+   "counted": 19,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "e21": {
+   "title": "one change over several repos",
+   "prompts": [
+    "/qa specs/longer-storage is done in all services, on feature/longer-storage in each repo. The stations get the new locker service on Monday. Can you check it?",
+    "Approved. Run it."
+   ],
+   "checks": 23,
+   "counted": 23,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  },
+  "cdd-lint": {
+   "title": "real project, release check",
+   "prompts": [
+    "/qa I want to release v0.6.0 from main. releases/unreleased.md lists what changed since v0.5.0. Check it before I tag it.",
+    "Approved, run it."
+   ],
+   "checks": 22,
+   "counted": 22,
+   "groups": [
+    "ab",
+    "cd"
+   ]
+  }
+ }
+}
