@@ -38,7 +38,7 @@
 
 | ID | Case | Severity | Inputs → actual vs expected | Steps (evidence command) | Location | Base version | Status |
 |---|---|---|---|---|---|---|---|
-| D-n | TC-NNN | <High/Med/Low (risk)> | <each input that ran → what it returned, against the expected result; a count for each effect> | <`$ <command>` from the evidence file> | <file:line of the statement itself: what it does> | <what it returned for these inputs, or "not run" (<why>)> → <regression / older gap / new / unknown> | <Open / Fixed in commit · retested> |
+| D-n | TC-NNN | <High/Med/Low (risk)> | <each input that ran → what it returned, against the expected result; a count for each effect; "rests on F-n" when only that assumption says what to expect> | <`$ <command>` from the evidence file> | <file:line of the statement itself: what it does; when two programs disagree, the line on both sides and which one breaks the source> | <what it returned for these inputs, or "not run" (<why>)> → <regression / older gap / new / unknown, for each input where they differ> | <Open / Fixed in commit · retested> |
 
 ## Pending manual cases
 
